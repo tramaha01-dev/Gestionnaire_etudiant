@@ -1,0 +1,265 @@
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { DatabaseSync } = require('node:sqlite');
+
+const PORT = process.env.PORT || 3000;
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'admin@cfp-stat.ml').trim().toLowerCase();
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Admin@2026';
+const DB_PATH = path.join(__dirname, 'data.db');
+const PUBLIC_DIR = path.join(__dirname, 'public');
+
+const db = new DatabaseSync(DB_PATH);
+db.exec(`
+  PRAGMA journal_mode = WAL;
+  CREATE TABLE IF NOT EXISTS users (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'user',
+    banned INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS sessions (
+    token TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+  );
+`);
+
+function nowIso() { return new Date().toISOString(); }
+function uid() { return crypto.randomBytes(16).toString('hex'); }
+function normalizeEmail(email) { return String(email || '').trim().toLowerCase(); }
+function isValidEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim()); }
+function normalizeName(name) { return String(name || '').trim().replace(/\s+/g, ' '); }
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(String(password), salt, 64).toString('hex');
+  return `scrypt:${salt}:${hash}`;
+}
+function verifyPassword(password, stored) {
+  try {
+    const [algo, salt, hash] = String(stored || '').split(':');
+    if (algo !== 'scrypt' || !salt || !hash) return false;
+    const actual = Buffer.from(hash, 'hex');
+    const test = crypto.scryptSync(String(password), salt, 64);
+    return actual.length === test.length && crypto.timingSafeEqual(actual, test);
+  } catch { return false; }
+}
+
+function seedAdmin() {
+  const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(ADMIN_EMAIL);
+  if (!existing) {
+    db.prepare('INSERT INTO users (id,name,email,password_hash,role,banned,created_at) VALUES (?,?,?,?,?,?,?)')
+      .run(uid(), 'Administrateur (Développeur)', ADMIN_EMAIL, hashPassword(ADMIN_PASSWORD), 'admin', 0, nowIso());
+    console.log('Admin créé:', ADMIN_EMAIL);
+  } else {
+    db.prepare("UPDATE users SET role='admin', banned=0 WHERE email=?").run(ADMIN_EMAIL);
+  }
+}
+seedAdmin();
+
+function sendJson(res, status, data, extraHeaders = {}) {
+  const body = JSON.stringify(data);
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Length': Buffer.byteLength(body),
+    ...extraHeaders
+  });
+  res.end(body);
+}
+
+function parseCookies(req) {
+  const header = req.headers.cookie || '';
+  const out = {};
+  header.split(';').forEach(part => {
+    const idx = part.indexOf('=');
+    if (idx > -1) out[part.slice(0, idx).trim()] = decodeURIComponent(part.slice(idx + 1).trim());
+  });
+  return out;
+}
+
+function getBody(req) {
+  return new Promise((resolve, reject) => {
+    let data = '';
+    req.on('data', chunk => {
+      data += chunk;
+      if (data.length > 1_000_000) { reject(new Error('Payload trop volumineux')); req.destroy(); }
+    });
+    req.on('end', () => {
+      if (!data) return resolve({});
+      try { resolve(JSON.parse(data)); } catch { reject(new Error('JSON invalide')); }
+    });
+    req.on('error', reject);
+  });
+}
+
+function publicUser(u) {
+  return { id: u.id, name: u.name, email: u.email, role: u.role, banned: !!u.banned, createdAt: u.created_at };
+}
+
+function getAuthUser(req) {
+  const cookies = parseCookies(req);
+  const token = cookies.session;
+  if (!token) return null;
+  return db.prepare(`
+    SELECT u.* FROM sessions s
+    JOIN users u ON u.id = s.user_id
+    WHERE s.token = ?
+  `).get(token) || null;
+}
+
+function setSessionCookie(res, token) {
+  res.setHeader('Set-Cookie', `session=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${60 * 60 * 24 * 7}`);
+}
+function clearSessionCookie(res) {
+  res.setHeader('Set-Cookie', 'session=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0');
+}
+
+function serveStatic(req, res) {
+  let reqPath = decodeURIComponent((req.url || '/').split('?')[0]);
+  if (reqPath === '/') reqPath = '/index.html';
+  const filePath = path.normalize(path.join(PUBLIC_DIR, reqPath));
+  if (!filePath.startsWith(PUBLIC_DIR)) { res.writeHead(403); return res.end('Forbidden'); }
+  fs.readFile(filePath, (err, data) => {
+    if (err) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Not found'); }
+    const ext = path.extname(filePath).toLowerCase();
+    const types = {
+      '.html': 'text/html; charset=utf-8',
+      '.css': 'text/css; charset=utf-8',
+      '.js': 'application/javascript; charset=utf-8',
+      '.json': 'application/json; charset=utf-8',
+      '.png': 'image/png',
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.svg': 'image/svg+xml',
+      '.ico': 'image/x-icon'
+    };
+    res.writeHead(200, { 'Content-Type': types[ext] || 'application/octet-stream' });
+    res.end(data);
+  });
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  const method = req.method;
+  const pathname = url.pathname;
+
+  try {
+    // --- AUTH ---
+    if (method === 'POST' && pathname === '/api/register') {
+      const body = await getBody(req);
+      const name = normalizeName(body.name);
+      const email = normalizeEmail(body.email);
+      const password = String(body.password || '');
+
+      if (!name || name.length < 2) return sendJson(res, 400, { error: 'Nom invalide.' });
+      if (!isValidEmail(email)) return sendJson(res, 400, { error: 'Adresse e-mail invalide.' });
+      if (password.length < 6) return sendJson(res, 400, { error: 'Le mot de passe doit contenir au moins 6 caractères.' });
+
+      const exists = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
+      if (exists) return sendJson(res, 409, { error: 'Un compte existe déjà avec cet e-mail.' });
+
+      const id = uid();
+      db.prepare('INSERT INTO users (id,name,email,password_hash,role,banned,created_at) VALUES (?,?,?,?,?,?,?)')
+        .run(id, name, email, hashPassword(password), 'user', 0, nowIso());
+
+      const token = uid() + uid();
+      db.prepare('INSERT INTO sessions (token,user_id,created_at) VALUES (?,?,?)').run(token, id, nowIso());
+      setSessionCookie(res, token);
+      const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+      return sendJson(res, 201, { user: publicUser(user) });
+    }
+
+    if (method === 'POST' && pathname === '/api/login') {
+      const body = await getBody(req);
+      const email = normalizeEmail(body.email);
+      const password = String(body.password || '');
+      const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+      if (!user || !verifyPassword(password, user.password_hash)) {
+        return sendJson(res, 401, { error: 'E-mail ou mot de passe incorrect.' });
+      }
+      if (user.banned) {
+        return sendJson(res, 403, { error: "Ce compte a été banni. Contactez l'administrateur." });
+      }
+      const token = uid() + uid();
+      db.prepare('INSERT INTO sessions (token,user_id,created_at) VALUES (?,?,?)').run(token, user.id, nowIso());
+      setSessionCookie(res, token);
+      return sendJson(res, 200, { user: publicUser(user) });
+    }
+
+    if (method === 'POST' && pathname === '/api/logout') {
+      const cookies = parseCookies(req);
+      if (cookies.session) db.prepare('DELETE FROM sessions WHERE token = ?').run(cookies.session);
+      clearSessionCookie(res);
+      return sendJson(res, 200, { ok: true });
+    }
+
+    if (method === 'GET' && pathname === '/api/me') {
+      const user = getAuthUser(req);
+      if (!user) return sendJson(res, 401, { error: 'Non connecté.' });
+      if (user.banned) {
+        clearSessionCookie(res);
+        return sendJson(res, 403, { error: 'Compte banni.' });
+      }
+      return sendJson(res, 200, { user: publicUser(user) });
+    }
+
+    // --- ADMIN ---
+    if (pathname.startsWith('/api/admin/')) {
+      const user = getAuthUser(req);
+      if (!user) return sendJson(res, 401, { error: 'Non connecté.' });
+      if (user.banned) return sendJson(res, 403, { error: 'Compte banni.' });
+      if (user.role !== 'admin') return sendJson(res, 403, { error: "Accès réservé à l'administrateur." });
+
+      if (method === 'GET' && pathname === '/api/admin/users') {
+        const users = db.prepare(`SELECT * FROM users ORDER BY CASE WHEN role='admin' THEN 0 ELSE 1 END, created_at DESC`).all();
+        return sendJson(res, 200, { users: users.map(publicUser) });
+      }
+
+      const banMatch = pathname.match(/^\/api\/admin\/users\/([^\/]+)\/ban$/);
+      if (method === 'POST' && banMatch) {
+        const id = decodeURIComponent(banMatch[1]);
+        const target = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+        if (!target) return sendJson(res, 404, { error: 'Utilisateur introuvable.' });
+        if (target.role === 'admin') return sendJson(res, 400, { error: "Le compte admin ne peut pas être banni." });
+        const body = await getBody(req);
+        const banned = body.banned ? 1 : 0;
+        db.prepare('UPDATE users SET banned = ? WHERE id = ?').run(banned, id);
+        if (banned) db.prepare('DELETE FROM sessions WHERE user_id = ?').run(id);
+        const updated = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+        return sendJson(res, 200, { user: publicUser(updated) });
+      }
+
+      const delMatch = pathname.match(/^\/api\/admin\/users\/([^\/]+)$/);
+      if (method === 'DELETE' && delMatch) {
+        const id = decodeURIComponent(delMatch[1]);
+        const target = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+        if (!target) return sendJson(res, 404, { error: 'Utilisateur introuvable.' });
+        if (target.role === 'admin') return sendJson(res, 400, { error: "Le compte admin ne peut pas être supprimé." });
+        db.prepare('DELETE FROM sessions WHERE user_id = ?').run(id);
+        db.prepare('DELETE FROM users WHERE id = ?').run(id);
+        return sendJson(res, 200, { ok: true });
+      }
+
+      return sendJson(res, 404, { error: 'Route admin introuvable.' });
+    }
+
+    // --- STATIC ---
+    if (method === 'GET' || method === 'HEAD') return serveStatic(req, res);
+    res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Method not allowed');
+  } catch (err) {
+    console.error(err);
+    return sendJson(res, 500, { error: err.message || 'Erreur serveur.' });
+  }
+});
+
+server.listen(PORT, () => {
+  console.log(`Serveur démarré sur http://localhost:${PORT}`);
+  console.log(`Admin: ${ADMIN_EMAIL} / ${ADMIN_PASSWORD}`);
+});
