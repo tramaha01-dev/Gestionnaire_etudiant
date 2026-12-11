@@ -301,27 +301,45 @@
       .result-card .big-num { font-size: 2.8rem; }
     }
 
+    #print-watermark-layer {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      font-size: 64px;
+      font-weight: 800;
+      transform: rotate(-28deg);
+      z-index: 0;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+    }
+
     @media print {
-      body { background: white; color: #111; display: block; }
+      body { background: var(--print-paper, #fff) !important; color: var(--print-text, #111); display: block; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       header, .sidebar, .toolbar, .filters-row, .form-actions, .btn, .toast, .modal-overlay, .list-footer .no-print,
-      #sec-ajouter, #sec-moyenne, #sec-meilleur, .hint, .panel-sub, .header-actions { display: none !important; }
+      #sec-ajouter, #sec-moyenne, #sec-meilleur, #sec-admin, #sec-profil, .hint, .panel-sub, .header-actions { display: none !important; }
       .wrapper { display: block; padding: 0; max-width: none; }
-      .panel { border: none; padding: 0; background: white; min-height: auto; }
+      .panel { border: none; padding: 0; background: transparent !important; min-height: auto; box-shadow: none; }
       .section { display: none !important; }
       .section.print-active { display: block !important; }
-      .panel-title { color: #111; margin-bottom: 8px; }
+      .panel-title { display: none !important; }
       .table-wrap { overflow: visible; }
-      table { min-width: 0; width: 100%; font-size: 11px; color: #111; }
-      th, td { border-bottom: 1px solid #ccc; padding: 6px 8px; color: #111; }
-      th { color: #333; }
+      table { min-width: 0; width: 100%; font-size: 11px; color: var(--print-text, #111); font-family: var(--print-font, Inter, Arial, sans-serif); }
+      th, td { border-bottom: 1px solid var(--print-line, #999); padding: 6px 8px; color: var(--print-text, #111); }
+      th { color: var(--print-accent, #333); }
       tr:hover td { background: transparent; }
-      .group-row td { background: #f2f4f8 !important; color: #111; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .badge { border: 1px solid #ccc; background: transparent !important; color: #111 !important; }
-      #print-area { display: block !important; margin-bottom: 14px; }
-      #print-area h2 { font-size: 20px; margin-bottom: 4px; color: #111; }
-      #print-area p { font-size: 12px; color: #444; margin: 2px 0; }
+      .group-row td { background: rgba(0,0,0,0.04) !important; color: var(--print-text, #111); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .badge { border: 1px solid var(--print-line, #999); background: transparent !important; color: var(--print-text, #111) !important; }
+      #print-area { display: block !important; margin-bottom: 14px; position: relative; }
+      #print-sheet { background: var(--print-paper, #fff) !important; color: var(--print-text, #111) !important; font-family: var(--print-font, Inter, Arial, sans-serif) !important; }
+      #print-area h2 { font-size: 20px; margin-bottom: 4px; color: var(--print-accent, #111); }
+      #print-area p { font-size: 12px; color: var(--print-muted, #444); margin: 2px 0; }
+      #print-watermark-layer { display: flex !important; position: fixed; inset: 0; z-index: 0; opacity: var(--print-watermark-opacity, 0.1); }
+      #print-sheet, .table-wrap, .print-summary { position: relative; z-index: 1; }
       .actions-col, .actions-cell { display: none !important; }
-      .print-summary { display: block !important; margin-top: 14px; font-size: 12px; color: #222; }
+      .print-summary { display: block !important; margin-top: 14px; font-size: 12px; color: var(--print-text, #222); font-family: var(--print-font, Inter, Arial, sans-serif); }
       .print-summary p { margin: 3px 0; }
     }
     .print-summary { display: none; }
@@ -600,21 +618,14 @@
     <!-- SECTION 2 : Liste -->
     <div class="section" id="sec-liste">
       <div id="print-area">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px;">
-          <div style="display:flex;align-items:center;gap:14px;">
-            <img id="print-logo" src="" alt="Logo" style="width:64px;height:64px;object-fit:contain;display:none;border-radius:8px;">
+        <div id="print-watermark-layer" style="display:none;"></div>
+        <div id="print-sheet" style="position:relative;">
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;">
+            <img id="print-logo" src="" alt="Logo" style="width:68px;height:68px;object-fit:contain;display:none;border-radius:8px;">
             <div>
               <h2 id="print-title" style="margin:0;">Liste des étudiants – CFP-STAT</h2>
               <p id="print-meta" style="margin:4px 0 0 0;"></p>
-              <p id="print-filters" style="margin:2px 0 0 0;"></p>
             </div>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px;">
-            <div style="text-align:right;">
-              <div id="print-user-name" style="font-size:12px;font-weight:600;color:#333;"></div>
-              <div style="font-size:11px;color:#666;">Utilisateur</div>
-            </div>
-            <img id="print-user-photo" src="" alt="Profil" style="width:52px;height:52px;object-fit:cover;border-radius:50%;display:none;border:1px solid #ccc;">
           </div>
         </div>
       </div>
@@ -694,41 +705,24 @@
 
     <!-- SECTION PROFIL -->
     <div class="section" id="sec-profil">
-      <div class="panel-title">Profil</div>
-      <div class="panel-sub">Gérez vos informations, votre photo de profil et le logo de l'établissement (utilisé sur les impressions).</div>
+      <div class="panel-title">Profil / Paramètres</div>
+      <div class="panel-sub">Gérez le logo de l'établissement et les paramètres d'impression (couleur, police, bordure, filigrane).</div>
 
       <div class="form-row">
         <div class="form-group">
-          <label>Photo de profil</label>
+          <label>Logo de l'établissement</label>
           <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-            <img id="profile-photo-preview" src="" alt="Photo de profil" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:1px solid var(--border);background:var(--card);display:none;">
-            <div id="profile-photo-placeholder" style="width:72px;height:72px;border-radius:50%;border:1px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:1.5rem;">👤</div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <input type="file" id="profile-photo-input" accept="image/*" style="max-width:260px;">
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-remove-profile-photo">Retirer</button>
-            </div>
-          </div>
-        </div>
-        <div class="form-group">
-          <label>Logo de l'établissement (pour impression)</label>
-          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-            <img id="logo-preview" src="" alt="Logo établissement" style="width:72px;height:72px;border-radius:14px;object-fit:contain;border:1px solid var(--border);background:#fff;display:none;padding:4px;">
-            <div id="logo-placeholder" style="width:72px;height:72px;border-radius:14px;border:1px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:1.5rem;">🏫</div>
+            <img id="logo-preview" src="" alt="Logo établissement" style="width:84px;height:84px;border-radius:14px;object-fit:contain;border:1px solid var(--border);background:#fff;display:none;padding:4px;">
+            <div id="logo-placeholder" style="width:84px;height:84px;border-radius:14px;border:1px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:1.7rem;">🏫</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <input type="file" id="logo-input" accept="image/*" style="max-width:260px;">
               <button type="button" class="btn btn-secondary btn-sm" id="btn-remove-logo">Retirer</button>
             </div>
           </div>
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label>Nom affiché</label>
-          <input type="text" id="profile-name" placeholder="Votre nom" />
+          <p class="hint">Le logo sera affiché sur l'impression à côté du nom de l'établissement.</p>
         </div>
         <div class="form-group">
-          <label>Adresse e-mail</label>
+          <label>Adresse e-mail (compte)</label>
           <input type="text" id="profile-email" disabled />
         </div>
       </div>
@@ -746,13 +740,85 @@
 
       <div class="form-group">
         <label>Filières de l'établissement (une par ligne)</label>
-        <textarea id="profile-filieres" rows="5" placeholder="Une filière par ligne"></textarea>
+        <textarea id="profile-filieres" rows="4" placeholder="Une filière par ligne"></textarea>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;">
+      <div class="panel-title" style="font-size:1rem;">Paramètres d'impression</div>
+      <div class="panel-sub" style="margin-bottom:16px;">Personnalisez la feuille imprimée (couleur, police, bordures, filigrane).</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Couleur de la feuille</label>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <select id="print-paper-color" style="max-width:260px;">
+              <option value="#ffffff">Blanc</option>
+              <option value="#f8fafc">Gris très clair</option>
+              <option value="#fffaf0">Ivoire</option>
+              <option value="#f0f9ff">Bleu clair</option>
+              <option value="#f0fdf4">Vert clair</option>
+              <option value="#fefce8">Jaune clair</option>
+              <option value="#fff1f2">Rose clair</option>
+              <option value="#faf5ff">Violet clair</option>
+            </select>
+            <input type="color" id="print-paper-color-custom" value="#ffffff" title="Couleur personnalisée" style="width:52px;height:42px;padding:4px;cursor:pointer;">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Police d'écriture</label>
+          <select id="print-font">
+            <option value="Inter, Arial, sans-serif">Inter (moderne)</option>
+            <option value="Arial, Helvetica, sans-serif">Arial</option>
+            <option value="'Times New Roman', Times, serif">Times New Roman</option>
+            <option value="Georgia, serif">Georgia</option>
+            <option value="'Courier New', monospace">Courier New</option>
+            <option value="Verdana, Geneva, sans-serif">Verdana</option>
+            <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Thème / couleur du texte</label>
+          <select id="print-theme">
+            <option value="classic">Classique (noir)</option>
+            <option value="blue">Bleu professionnel</option>
+            <option value="green">Vert</option>
+            <option value="burgundy">Bordeaux</option>
+            <option value="dark">Sombre élégant</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Bordure de page</label>
+          <select id="print-border">
+            <option value="none">Aucune</option>
+            <option value="simple">Bordure simple</option>
+            <option value="double">Bordure double</option>
+            <option value="thick">Bordure épaisse</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Filigrane (texte)</label>
+          <input type="text" id="print-watermark" placeholder="Ex : CONFIDENTIEL / CFP-STAT" maxlength="40" />
+        </div>
+        <div class="form-group">
+          <label>Opacité du filigrane</label>
+          <select id="print-watermark-opacity">
+            <option value="0.06">Très léger</option>
+            <option value="0.1" selected>Léger</option>
+            <option value="0.16">Moyen</option>
+            <option value="0.22">Visible</option>
+          </select>
+        </div>
       </div>
 
       <div class="form-actions">
-        <button type="button" class="btn btn-primary" id="btn-save-profile">Enregistrer le profil</button>
+        <button type="button" class="btn btn-primary" id="btn-save-profile">Enregistrer les paramètres</button>
       </div>
-      <p class="hint">La photo de profil et le logo seront affichés sur la version imprimée (en-tête de la liste).</p>
     </div>
 
     <!-- SECTION 5 : Admin -->
@@ -841,31 +907,91 @@
 <script>
   // ── PARAMÈTRES ÉTABLISSEMENT (PAR UTILISATEUR) ───────────────────────────
   const SETTINGS_PREFIX = 'cfp-stat-settings-v1:';
-  window.appSettings = { etablissement: 'CFP-STAT', filieres: [], anneeScolaireDefaut: '', setupDone: false, logo: '', profilePhoto: '', displayName: '' };
+  window.appSettings = { etablissement: 'CFP-STAT', filieres: [], anneeScolaireDefaut: '', setupDone: false, logo: '', print: { paperColor:'#ffffff', font:"Inter, Arial, sans-serif", theme:'classic', border:'none', watermark:'', watermarkOpacity:'0.1' } };
 
   function settingsKey() {
     const id = (currentUser && (currentUser.id || currentUser.email)) || 'guest';
     return SETTINGS_PREFIX + id;
   }
+  function defaultPrintSettings() {
+    return { paperColor:'#ffffff', font:"Inter, Arial, sans-serif", theme:'classic', border:'none', watermark:'', watermarkOpacity:'0.1' };
+  }
   function loadAppSettings() {
     try {
       const raw = localStorage.getItem(settingsKey());
-      if (!raw) return { etablissement: 'CFP-STAT', filieres: [], anneeScolaireDefaut: '', setupDone: false, logo: '', profilePhoto: '', displayName: '' };
+      if (!raw) return { etablissement: 'CFP-STAT', filieres: [], anneeScolaireDefaut: '', setupDone: false, logo: '', print: defaultPrintSettings() };
       const s = JSON.parse(raw);
+      const p = s.print || {};
       return {
         etablissement: normalizeText(s.etablissement) || 'CFP-STAT',
         filieres: Array.isArray(s.filieres) ? s.filieres.map(normalizeText).filter(Boolean) : [],
         anneeScolaireDefaut: normalizeText(s.anneeScolaireDefaut),
         setupDone: !!s.setupDone,
         logo: typeof s.logo === 'string' ? s.logo : '',
-        profilePhoto: typeof s.profilePhoto === 'string' ? s.profilePhoto : '',
-        displayName: normalizeText(s.displayName || '')
+        print: {
+          paperColor: typeof p.paperColor === 'string' ? p.paperColor : '#ffffff',
+          font: typeof p.font === 'string' ? p.font : "Inter, Arial, sans-serif",
+          theme: typeof p.theme === 'string' ? p.theme : 'classic',
+          border: typeof p.border === 'string' ? p.border : 'none',
+          watermark: normalizeText(p.watermark || ''),
+          watermarkOpacity: typeof p.watermarkOpacity === 'string' ? p.watermarkOpacity : '0.1'
+        }
       };
-    } catch { return { etablissement: 'CFP-STAT', filieres: [], anneeScolaireDefaut: '', setupDone: false, logo: '', profilePhoto: '', displayName: '' }; }
+    } catch { return { etablissement: 'CFP-STAT', filieres: [], anneeScolaireDefaut: '', setupDone: false, logo: '', print: defaultPrintSettings() }; }
   }
   function saveAppSettings() {
-    localStorage.setItem(settingsKey(), JSON.stringify(window.appSettings));
+    try {
+      localStorage.setItem(settingsKey(), JSON.stringify(window.appSettings));
+    } catch (e) {
+      showToast("Impossible d'enregistrer les paramètres (stockage navigateur plein). Essayez un logo plus petit.", 'error');
+    }
   }
+  function getPrintTheme(theme) {
+    const themes = {
+      classic: { text:'#111111', muted:'#444444', accent:'#111111', line:'#999999' },
+      blue:    { text:'#163b6d', muted:'#3f5f86', accent:'#1e5aa8', line:'#8fb0da' },
+      green:   { text:'#1f5a3a', muted:'#446b58', accent:'#2e8b57', line:'#9ac7ae' },
+      burgundy:{ text:'#6d1f2d', muted:'#7a4a54', accent:'#8e2f45', line:'#d2aeb6' },
+      dark:    { text:'#1a1a1a', muted:'#444444', accent:'#000000', line:'#666666' }
+    };
+    return themes[theme] || themes.classic;
+  }
+
+  function applyPrintSettings() {
+    const p = (window.appSettings && window.appSettings.print) ? window.appSettings.print : defaultPrintSettings();
+    const t = getPrintTheme(p.theme);
+    const root = document.documentElement;
+    root.style.setProperty('--print-paper', p.paperColor || '#ffffff');
+    root.style.setProperty('--print-font', p.font || "Inter, Arial, sans-serif");
+    root.style.setProperty('--print-text', t.text);
+    root.style.setProperty('--print-muted', t.muted);
+    root.style.setProperty('--print-accent', t.accent);
+    root.style.setProperty('--print-line', t.line);
+    root.style.setProperty('--print-watermark-opacity', p.watermarkOpacity || '0.1');
+
+    const sheet = document.getElementById('print-sheet');
+    if (sheet) {
+      sheet.style.background = p.paperColor || '#ffffff';
+      sheet.style.color = t.text;
+      sheet.style.fontFamily = p.font || "Inter, Arial, sans-serif";
+      sheet.style.padding = '10px';
+      sheet.style.borderRadius = '4px';
+      if (p.border === 'simple') sheet.style.border = `2px solid ${t.line}`;
+      else if (p.border === 'double') sheet.style.border = `5px double ${t.line}`;
+      else if (p.border === 'thick') sheet.style.border = `4px solid ${t.accent}`;
+      else sheet.style.border = 'none';
+    }
+
+    const wm = document.getElementById('print-watermark-layer');
+    if (wm) {
+      const text = normalizeText(p.watermark || '');
+      wm.textContent = text;
+      wm.style.display = text ? 'flex' : 'none';
+      wm.style.color = t.accent;
+      wm.style.opacity = p.watermarkOpacity || '0.1';
+    }
+  }
+
   function applyAppSettings() {
     const name = normalizeText(window.appSettings.etablissement) || 'CFP-STAT';
     document.title = `Gestionnaire d'Étudiants – ${name}`;
@@ -875,23 +1001,14 @@
     if (printTitle) printTitle.textContent = `Liste des étudiants – ${name}`;
 
     const logo = window.appSettings.logo || '';
-    const photo = window.appSettings.profilePhoto || '';
     const printLogo = document.getElementById('print-logo');
-    const printPhoto = document.getElementById('print-user-photo');
     if (printLogo) { printLogo.src = logo; printLogo.style.display = logo ? 'block' : 'none'; }
-    if (printPhoto) { printPhoto.src = photo; printPhoto.style.display = photo ? 'block' : 'none'; }
 
-    const displayName = window.appSettings.displayName || (currentUser ? (currentUser.name || currentUser.email) : '');
-    const printUserName = document.getElementById('print-user-name');
-    if (printUserName) printUserName.textContent = displayName || '';
-
-    // aperçu profil
-    const prev = document.getElementById('profile-photo-preview');
-    const ph = document.getElementById('profile-photo-placeholder');
-    if (prev && ph) { prev.src = photo; prev.style.display = photo ? 'block' : 'none'; ph.style.display = photo ? 'none' : 'flex'; }
     const logoPrev = document.getElementById('logo-preview');
     const logoPh = document.getElementById('logo-placeholder');
     if (logoPrev && logoPh) { logoPrev.src = logo; logoPrev.style.display = logo ? 'block' : 'none'; logoPh.style.display = logo ? 'none' : 'flex'; }
+
+    applyPrintSettings();
   }
   function openSetupModal(force) {
     const s = window.appSettings;
@@ -944,32 +1061,39 @@
   function renderProfil() {
     if (!currentUser) return;
     window.appSettings = loadAppSettings();
-    document.getElementById('profile-name').value = window.appSettings.displayName || currentUser.name || '';
     document.getElementById('profile-email').value = currentUser.email || '';
     document.getElementById('profile-etablissement').value = window.appSettings.etablissement || 'CFP-STAT';
     document.getElementById('profile-annee').value = window.appSettings.anneeScolaireDefaut || '';
     document.getElementById('profile-filieres').value = (window.appSettings.filieres || []).join('\n');
+    const p = window.appSettings.print || defaultPrintSettings();
+    document.getElementById('print-paper-color').value = p.paperColor || '#ffffff';
+    document.getElementById('print-paper-color-custom').value = p.paperColor || '#ffffff';
+    document.getElementById('print-font').value = p.font || "Inter, Arial, sans-serif";
+    document.getElementById('print-theme').value = p.theme || 'classic';
+    document.getElementById('print-border').value = p.border || 'none';
+    document.getElementById('print-watermark').value = p.watermark || '';
+    document.getElementById('print-watermark-opacity').value = p.watermarkOpacity || '0.1';
     applyAppSettings();
   }
 
   async function saveProfile() {
     if (!currentUser) return;
-    const displayName = normalizeText(document.getElementById('profile-name').value) || (currentUser.name || '');
     const etab = normalizeText(document.getElementById('profile-etablissement').value) || 'CFP-STAT';
     const anneeScolaireDefaut = normalizeText(document.getElementById('profile-annee').value);
     const filieres = Array.from(new Set(String(document.getElementById('profile-filieres').value || '').split(/\n|,/).map(s => normalizeText(s)).filter(Boolean)));
-    window.appSettings = {
-      ...window.appSettings,
-      displayName,
-      etablissement: etab,
-      anneeScolaireDefaut,
-      filieres,
-      setupDone: true
+    const print = {
+      paperColor: document.getElementById('print-paper-color-custom').value || document.getElementById('print-paper-color').value || '#ffffff',
+      font: document.getElementById('print-font').value || "Inter, Arial, sans-serif",
+      theme: document.getElementById('print-theme').value || 'classic',
+      border: document.getElementById('print-border').value || 'none',
+      watermark: normalizeText(document.getElementById('print-watermark').value),
+      watermarkOpacity: document.getElementById('print-watermark-opacity').value || '0.1'
     };
+    window.appSettings = { ...window.appSettings, etablissement: etab, anneeScolaireDefaut, filieres, print, setupDone: true };
     saveAppSettings();
     applyAppSettings();
     refreshFiliereOptions(document.getElementById('inp-filiere').value);
-    showToast('Profil enregistré.', 'success');
+    showToast('Paramètres enregistrés.', 'success');
   }
 
   // ── AUTH / BACKEND API ───────────────────────────────────────────────────
@@ -1793,17 +1917,10 @@
   function updatePrintMeta(shown, total, avg) {
     const now = new Date();
     const date = now.toLocaleDateString('fr-FR', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-    document.getElementById('print-meta').textContent = `Généré le ${date} — ${shown} étudiant(s) affiché(s) sur ${total}.`;
-    const niveau = document.getElementById('fil-niveau').value || 'Tous niveaux';
-    const annee = document.getElementById('fil-annee').value ? `Année ${document.getElementById('fil-annee').value}` : 'Toutes années';
-    const filiere = document.getElementById('fil-filiere').value || 'Toutes filières';
-    const anneeScolaire = document.getElementById('fil-annee-scolaire').value || 'Toutes années scolaires';
-    const promotion = document.getElementById('fil-promotion').value || 'Toutes promotions';
-    const q = document.getElementById('inp-search').value.trim();
-    document.getElementById('print-filters').textContent = `Filtres : ${niveau} | ${annee} | ${filiere} | ${anneeScolaire} | ${promotion}${q ? ` | Recherche : "${q}"` : ''}`;
+    document.getElementById('print-meta').textContent = `Généré le ${date} — ${shown} étudiant(s)`;
     const summary = document.getElementById('print-summary');
     if (shown > 0 && typeof avg === 'number') {
-      summary.innerHTML = `<p><strong>Moyenne de la vue affichée :</strong> ${avg.toFixed(2)} / 20</p>`;
+      summary.innerHTML = `<p><strong>Nombre d'étudiants (liste imprimée) :</strong> ${shown}</p><p><strong>Moyenne de la liste imprimée :</strong> ${avg.toFixed(2)} / 20</p>`;
     } else {
       summary.innerHTML = '';
     }
@@ -2213,15 +2330,6 @@
     document.getElementById('btn-logout').addEventListener('click', logout);
     document.getElementById('setup-save').addEventListener('click', saveSetup);
     document.getElementById('btn-save-profile').addEventListener('click', saveProfile);
-    document.getElementById('profile-photo-input').addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      try {
-        window.appSettings.profilePhoto = await readImageAsDataURL(file, 1.5);
-        saveAppSettings(); applyAppSettings(); showToast('Photo de profil mise à jour.', 'success');
-      } catch (err) { showToast(err.message || 'Image invalide.', 'error'); }
-      e.target.value = '';
-    });
     document.getElementById('logo-input').addEventListener('change', async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -2231,11 +2339,17 @@
       } catch (err) { showToast(err.message || 'Image invalide.', 'error'); }
       e.target.value = '';
     });
-    document.getElementById('btn-remove-profile-photo').addEventListener('click', () => {
-      window.appSettings.profilePhoto = ''; saveAppSettings(); applyAppSettings();
-    });
     document.getElementById('btn-remove-logo').addEventListener('click', () => {
-      window.appSettings.logo = ''; saveAppSettings(); applyAppSettings();
+      window.appSettings.logo = ''; saveAppSettings(); applyAppSettings(); showToast('Logo retiré.', 'info');
+    });
+    document.getElementById('print-paper-color').addEventListener('change', (e) => {
+      document.getElementById('print-paper-color-custom').value = e.target.value;
+    });
+    document.getElementById('print-paper-color-custom').addEventListener('input', (e) => {
+      const v = e.target.value;
+      const sel = document.getElementById('print-paper-color');
+      const match = Array.from(sel.options).find(o => o.value.toLowerCase() === v.toLowerCase());
+      if (match) sel.value = match.value;
     });
     document.getElementById('setup-cancel').addEventListener('click', () => {
       if (!window.appSettings.setupDone) { showToast("Veuillez compléter la configuration initiale.", 'error'); return; }
