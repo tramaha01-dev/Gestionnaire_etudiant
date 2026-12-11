@@ -30,13 +30,44 @@ db.exec(`
     created_at TEXT NOT NULL,
     FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
   );
+  CREATE TABLE IF NOT EXISTS students (
+    id TEXT PRIMARY KEY,
+    owner_id TEXT NOT NULL,
+    nom TEXT NOT NULL,
+    matricule TEXT,
+    sexe TEXT,
+    niveau TEXT,
+    annee TEXT,
+    filiere TEXT,
+    annee_scolaire TEXT,
+    promotion TEXT,
+    periode TEXT,
+    note REAL NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS activity_logs (
+    id TEXT PRIMARY KEY,
+    user_id TEXT,
+    action TEXT NOT NULL,
+    details TEXT,
+    created_at TEXT NOT NULL
+  );
 `);
+
+function ensureColumn(table, column, def) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all().map(c => c.name);
+  if (!cols.includes(column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${def}`);
+}
+ensureColumn('users', 'role', "TEXT NOT NULL DEFAULT 'user'");
 
 function nowIso() { return new Date().toISOString(); }
 function uid() { return crypto.randomBytes(16).toString('hex'); }
 function normalizeEmail(email) { return String(email || '').trim().toLowerCase(); }
 function isValidEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim()); }
 function normalizeName(name) { return String(name || '').trim().replace(/\s+/g, ' '); }
+function normalizeText(v) { return String(v || '').trim().replace(/\s+/g, ' '); }
+function clampNote(n) { const x = Number(n); if (!Number.isFinite(x)) return 0; return Math.min(20, Math.max(0, Math.round(x * 100) / 100)); }
 
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -53,6 +84,13 @@ function verifyPassword(password, stored) {
   } catch { return false; }
 }
 
+function logActivity(userId, action, details) {
+  try {
+    db.prepare('INSERT INTO activity_logs (id,user_id,action,details,created_at) VALUES (?,?,?,?,?)')
+      .run(uid(), userId || null, action, details ? String(details).slice(0, 500) : null, nowIso());
+  } catch {}
+}
+
 function seedAdmin() {
   const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(ADMIN_EMAIL);
   if (!existing) {
@@ -67,14 +105,9 @@ seedAdmin();
 
 function sendJson(res, status, data, extraHeaders = {}) {
   const body = JSON.stringify(data);
-  res.writeHead(status, {
-    'Content-Type': 'application/json; charset=utf-8',
-    'Content-Length': Buffer.byteLength(body),
-    ...extraHeaders
-  });
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': Buffer.byteLength(body), ...extraHeaders });
   res.end(body);
 }
-
 function parseCookies(req) {
   const header = req.headers.cookie || '';
   const out = {};
@@ -84,43 +117,25 @@ function parseCookies(req) {
   });
   return out;
 }
-
 function getBody(req) {
   return new Promise((resolve, reject) => {
     let data = '';
-    req.on('data', chunk => {
-      data += chunk;
-      if (data.length > 1_000_000) { reject(new Error('Payload trop volumineux')); req.destroy(); }
-    });
-    req.on('end', () => {
-      if (!data) return resolve({});
-      try { resolve(JSON.parse(data)); } catch { reject(new Error('JSON invalide')); }
-    });
+    req.on('data', chunk => { data += chunk; if (data.length > 2_000_000) { reject(new Error('Payload trop volumineux')); req.destroy(); } });
+    req.on('end', () => { if (!data) return resolve({}); try { resolve(JSON.parse(data)); } catch { reject(new Error('JSON invalide')); } });
     req.on('error', reject);
   });
 }
-
-function publicUser(u) {
-  return { id: u.id, name: u.name, email: u.email, role: u.role, banned: !!u.banned, createdAt: u.created_at };
-}
-
+function publicUser(u) { return { id: u.id, name: u.name, email: u.email, role: u.role, banned: !!u.banned, createdAt: u.created_at }; }
 function getAuthUser(req) {
   const cookies = parseCookies(req);
   const token = cookies.session;
   if (!token) return null;
-  return db.prepare(`
-    SELECT u.* FROM sessions s
-    JOIN users u ON u.id = s.user_id
-    WHERE s.token = ?
-  `).get(token) || null;
+  return db.prepare(`SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?`).get(token) || null;
 }
-
 function setSessionCookie(res, token) {
   res.setHeader('Set-Cookie', `session=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${60 * 60 * 24 * 7}`);
 }
-function clearSessionCookie(res) {
-  res.setHeader('Set-Cookie', 'session=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0');
-}
+function clearSessionCookie(res) { res.setHeader('Set-Cookie', 'session=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0'); }
 
 function serveStatic(req, res) {
   let reqPath = decodeURIComponent((req.url || '/').split('?')[0]);
@@ -130,50 +145,79 @@ function serveStatic(req, res) {
   fs.readFile(filePath, (err, data) => {
     if (err) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Not found'); }
     const ext = path.extname(filePath).toLowerCase();
-    const types = {
-      '.html': 'text/html; charset=utf-8',
-      '.css': 'text/css; charset=utf-8',
-      '.js': 'application/javascript; charset=utf-8',
-      '.json': 'application/json; charset=utf-8',
-      '.png': 'image/png',
-      '.jpg': 'image/jpeg',
-      '.jpeg': 'image/jpeg',
-      '.svg': 'image/svg+xml',
-      '.ico': 'image/x-icon'
-    };
+    const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'application/javascript; charset=utf-8', '.json':'application/json; charset=utf-8', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.svg':'image/svg+xml', '.ico':'image/x-icon' };
     res.writeHead(200, { 'Content-Type': types[ext] || 'application/octet-stream' });
     res.end(data);
   });
+}
+
+function mapStudentRow(r) {
+  return {
+    id: r.id,
+    nom: r.nom,
+    matricule: r.matricule || '',
+    sexe: r.sexe || '',
+    niveau: r.niveau || '',
+    annee: r.annee || '',
+    filiere: r.filiere || '',
+    anneeScolaire: r.annee_scolaire || '',
+    promotion: r.promotion || '',
+    periode: r.periode || '',
+    note: Number(r.note || 0),
+    createdAt: r.created_at ? Date.parse(r.created_at) || Date.now() : Date.now()
+  };
+}
+
+function validateStudentInput(body) {
+  const nom = normalizeName(body.nom);
+  const note = clampNote(body.note);
+  if (!nom || nom.length < 2) return { error: 'Nom invalide.' };
+  if (!/^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$/.test(nom)) return { error: 'Nom invalide.' };
+  const niveau = normalizeText(body.niveau);
+  const annee = normalizeText(body.annee);
+  const filiere = normalizeText(body.filiere);
+  if (!niveau) return { error: 'Niveau requis.' };
+  if (!annee) return { error: 'Année requise.' };
+  if (!filiere) return { error: 'Filière requise.' };
+  return {
+    value: {
+      nom,
+      matricule: normalizeText(body.matricule),
+      sexe: (body.sexe === 'M' || body.sexe === 'F') ? body.sexe : '',
+      niveau,
+      annee,
+      filiere,
+      annee_scolaire: normalizeText(body.anneeScolaire),
+      promotion: normalizeText(body.promotion),
+      periode: normalizeText(body.periode),
+      note
+    }
+  };
 }
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const method = req.method;
   const pathname = url.pathname;
-
   try {
-    // --- AUTH ---
     if (method === 'POST' && pathname === '/api/register') {
       const body = await getBody(req);
       const name = normalizeName(body.name);
       const email = normalizeEmail(body.email);
       const password = String(body.password || '');
-
       if (!name || name.length < 2) return sendJson(res, 400, { error: 'Nom invalide.' });
       if (!isValidEmail(email)) return sendJson(res, 400, { error: 'Adresse e-mail invalide.' });
       if (password.length < 6) return sendJson(res, 400, { error: 'Le mot de passe doit contenir au moins 6 caractères.' });
-
       const exists = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
       if (exists) return sendJson(res, 409, { error: 'Un compte existe déjà avec cet e-mail.' });
-
       const id = uid();
       db.prepare('INSERT INTO users (id,name,email,password_hash,role,banned,created_at) VALUES (?,?,?,?,?,?,?)')
         .run(id, name, email, hashPassword(password), 'user', 0, nowIso());
-
       const token = uid() + uid();
       db.prepare('INSERT INTO sessions (token,user_id,created_at) VALUES (?,?,?)').run(token, id, nowIso());
       setSessionCookie(res, token);
       const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+      logActivity(id, 'register', email);
       return sendJson(res, 201, { user: publicUser(user) });
     }
 
@@ -182,15 +226,12 @@ const server = http.createServer(async (req, res) => {
       const email = normalizeEmail(body.email);
       const password = String(body.password || '');
       const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
-      if (!user || !verifyPassword(password, user.password_hash)) {
-        return sendJson(res, 401, { error: 'E-mail ou mot de passe incorrect.' });
-      }
-      if (user.banned) {
-        return sendJson(res, 403, { error: "Ce compte a été banni. Contactez l'administrateur." });
-      }
+      if (!user || !verifyPassword(password, user.password_hash)) return sendJson(res, 401, { error: 'E-mail ou mot de passe incorrect.' });
+      if (user.banned) return sendJson(res, 403, { error: "Ce compte a été banni. Contactez l'administrateur." });
       const token = uid() + uid();
       db.prepare('INSERT INTO sessions (token,user_id,created_at) VALUES (?,?,?)').run(token, user.id, nowIso());
       setSessionCookie(res, token);
+      logActivity(user.id, 'login', email);
       return sendJson(res, 200, { user: publicUser(user) });
     }
 
@@ -204,14 +245,95 @@ const server = http.createServer(async (req, res) => {
     if (method === 'GET' && pathname === '/api/me') {
       const user = getAuthUser(req);
       if (!user) return sendJson(res, 401, { error: 'Non connecté.' });
-      if (user.banned) {
-        clearSessionCookie(res);
-        return sendJson(res, 403, { error: 'Compte banni.' });
-      }
+      if (user.banned) { clearSessionCookie(res); return sendJson(res, 403, { error: 'Compte banni.' }); }
       return sendJson(res, 200, { user: publicUser(user) });
     }
 
-    // --- ADMIN ---
+    if (method === 'POST' && pathname === '/api/me/password') {
+      const user = getAuthUser(req);
+      if (!user) return sendJson(res, 401, { error: 'Non connecté.' });
+      const body = await getBody(req);
+      const oldPassword = String(body.oldPassword || '');
+      const newPassword = String(body.newPassword || '');
+      if (!verifyPassword(oldPassword, user.password_hash)) return sendJson(res, 400, { error: 'Ancien mot de passe incorrect.' });
+      if (newPassword.length < 6) return sendJson(res, 400, { error: 'Le nouveau mot de passe doit contenir au moins 6 caractères.' });
+      db.prepare('UPDATE users SET password_hash=? WHERE id=?').run(hashPassword(newPassword), user.id);
+      logActivity(user.id, 'password_change', user.email);
+      return sendJson(res, 200, { ok: true });
+    }
+
+    // Students (per authenticated user)
+    if (pathname.startsWith('/api/students')) {
+      const user = getAuthUser(req);
+      if (!user) return sendJson(res, 401, { error: 'Non connecté.' });
+      if (user.banned) return sendJson(res, 403, { error: 'Compte banni.' });
+
+      if (method === 'GET' && pathname === '/api/students') {
+        const rows = db.prepare('SELECT * FROM students WHERE owner_id=? ORDER BY created_at DESC').all(user.id);
+        return sendJson(res, 200, { students: rows.map(mapStudentRow) });
+      }
+
+      if (method === 'POST' && pathname === '/api/students') {
+        const body = await getBody(req);
+        const v = validateStudentInput(body);
+        if (v.error) return sendJson(res, 400, { error: v.error });
+        const id = uid();
+        const createdAt = nowIso();
+        db.prepare(`INSERT INTO students (id,owner_id,nom,matricule,sexe,niveau,annee,filiere,annee_scolaire,promotion,periode,note,created_at,updated_at)
+          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+          .run(id, user.id, v.value.nom, v.value.matricule, v.value.sexe, v.value.niveau, v.value.annee, v.value.filiere, v.value.annee_scolaire, v.value.promotion, v.value.periode, v.value.note, createdAt, createdAt);
+        logActivity(user.id, 'student_create', v.value.nom);
+        const row = db.prepare('SELECT * FROM students WHERE id=? AND owner_id=?').get(id, user.id);
+        return sendJson(res, 201, { student: mapStudentRow(row) });
+      }
+
+      const idMatch = pathname.match(/^\/api\/students\/([^\/]+)$/);
+      if (idMatch) {
+        const id = decodeURIComponent(idMatch[1]);
+        if (method === 'PUT') {
+          const body = await getBody(req);
+          const v = validateStudentInput(body);
+          if (v.error) return sendJson(res, 400, { error: v.error });
+          const existing = db.prepare('SELECT id FROM students WHERE id=? AND owner_id=?').get(id, user.id);
+          if (!existing) return sendJson(res, 404, { error: 'Étudiant introuvable.' });
+          db.prepare(`UPDATE students SET nom=?,matricule=?,sexe=?,niveau=?,annee=?,filiere=?,annee_scolaire=?,promotion=?,periode=?,note=?,updated_at=? WHERE id=? AND owner_id=?`)
+            .run(v.value.nom, v.value.matricule, v.value.sexe, v.value.niveau, v.value.annee, v.value.filiere, v.value.annee_scolaire, v.value.promotion, v.value.periode, v.value.note, nowIso(), id, user.id);
+          logActivity(user.id, 'student_update', v.value.nom);
+          const row = db.prepare('SELECT * FROM students WHERE id=? AND owner_id=?').get(id, user.id);
+          return sendJson(res, 200, { student: mapStudentRow(row) });
+        }
+        if (method === 'DELETE') {
+          const existing = db.prepare('SELECT nom FROM students WHERE id=? AND owner_id=?').get(id, user.id);
+          if (!existing) return sendJson(res, 404, { error: 'Étudiant introuvable.' });
+          db.prepare('DELETE FROM students WHERE id=? AND owner_id=?').run(id, user.id);
+          logActivity(user.id, 'student_delete', existing.nom);
+          return sendJson(res, 200, { ok: true });
+        }
+      }
+
+      if (method === 'POST' && pathname === '/api/students/bulk-delete') {
+        const body = await getBody(req);
+        const ids = Array.isArray(body.ids) ? body.ids.map(String).slice(0, 500) : [];
+        if (!ids.length) return sendJson(res, 400, { error: 'Aucun id fourni.' });
+        const stmt = db.prepare('DELETE FROM students WHERE id=? AND owner_id=?');
+        let count = 0;
+        for (const id of ids) { const info = stmt.run(id, user.id); count += info.changes || 0; }
+        logActivity(user.id, 'student_bulk_delete', String(count));
+        return sendJson(res, 200, { ok: true, deleted: count });
+      }
+
+      return sendJson(res, 404, { error: 'Route étudiants introuvable.' });
+    }
+
+    // Backup
+    if (method === 'GET' && pathname === '/api/backup') {
+      const user = getAuthUser(req);
+      if (!user) return sendJson(res, 401, { error: 'Non connecté.' });
+      const rows = db.prepare('SELECT * FROM students WHERE owner_id=? ORDER BY created_at DESC').all(user.id);
+      return sendJson(res, 200, { exportedAt: nowIso(), students: rows.map(mapStudentRow) });
+    }
+
+    // Admin
     if (pathname.startsWith('/api/admin/')) {
       const user = getAuthUser(req);
       if (!user) return sendJson(res, 401, { error: 'Non connecté.' });
@@ -222,7 +344,10 @@ const server = http.createServer(async (req, res) => {
         const users = db.prepare(`SELECT * FROM users ORDER BY CASE WHEN role='admin' THEN 0 ELSE 1 END, created_at DESC`).all();
         return sendJson(res, 200, { users: users.map(publicUser) });
       }
-
+      if (method === 'GET' && pathname === '/api/admin/logs') {
+        const logs = db.prepare(`SELECT l.*, u.email as user_email FROM activity_logs l LEFT JOIN users u ON u.id=l.user_id ORDER BY l.created_at DESC LIMIT 200`).all();
+        return sendJson(res, 200, { logs });
+      }
       const banMatch = pathname.match(/^\/api\/admin\/users\/([^\/]+)\/ban$/);
       if (method === 'POST' && banMatch) {
         const id = decodeURIComponent(banMatch[1]);
@@ -233,6 +358,20 @@ const server = http.createServer(async (req, res) => {
         const banned = body.banned ? 1 : 0;
         db.prepare('UPDATE users SET banned = ? WHERE id = ?').run(banned, id);
         if (banned) db.prepare('DELETE FROM sessions WHERE user_id = ?').run(id);
+        logActivity(user.id, banned ? 'ban_user' : 'unban_user', target.email);
+        const updated = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+        return sendJson(res, 200, { user: publicUser(updated) });
+      }
+      const roleMatch = pathname.match(/^\/api\/admin\/users\/([^\/]+)\/role$/);
+      if (method === 'POST' && roleMatch) {
+        const id = decodeURIComponent(roleMatch[1]);
+        const target = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+        if (!target) return sendJson(res, 404, { error: 'Utilisateur introuvable.' });
+        if (target.email === ADMIN_EMAIL) return sendJson(res, 400, { error: 'Le rôle du compte admin principal ne peut pas être modifié.' });
+        const body = await getBody(req);
+        const role = ['user','enseignant','secretaire','admin'].includes(body.role) ? body.role : 'user';
+        db.prepare('UPDATE users SET role=? WHERE id=?').run(role, id);
+        logActivity(user.id, 'change_role', `${target.email} -> ${role}`);
         const updated = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
         return sendJson(res, 200, { user: publicUser(updated) });
       }
@@ -245,13 +384,12 @@ const server = http.createServer(async (req, res) => {
         if (target.role === 'admin') return sendJson(res, 400, { error: "Le compte admin ne peut pas être supprimé." });
         db.prepare('DELETE FROM sessions WHERE user_id = ?').run(id);
         db.prepare('DELETE FROM users WHERE id = ?').run(id);
+        logActivity(user.id, 'delete_user', target.email);
         return sendJson(res, 200, { ok: true });
       }
-
       return sendJson(res, 404, { error: 'Route admin introuvable.' });
     }
 
-    // --- STATIC ---
     if (method === 'GET' || method === 'HEAD') return serveStatic(req, res);
     res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Method not allowed');

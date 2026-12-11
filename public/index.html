@@ -686,6 +686,9 @@
         <select id="fil-promotion" aria-label="Filtrer par promotion">
           <option value="">Toutes les promotions</option>
         </select>
+        <select id="fil-periode" aria-label="Filtrer par période">
+          <option value="">Toutes les périodes</option>
+        </select>
         <select id="fil-resultat" aria-label="Filtrer par résultat">
           <option value="all">Tous les résultats</option>
           <option value="admis">Admis (note ≥ 10)</option>
@@ -693,6 +696,8 @@
           <option value="top">Meilleure note</option>
           <option value="min">Note minimale</option>
         </select>
+        <input type="number" id="fil-note-min" placeholder="Note min" min="0" max="20" step="0.01" style="max-width:130px;">
+        <input type="number" id="fil-note-max" placeholder="Note max" min="0" max="20" step="0.01" style="max-width:130px;">
       </div>
 
       <div class="table-wrap" id="table-container"></div>
@@ -898,6 +903,19 @@
 
       <div class="form-actions">
         <button type="button" class="btn btn-primary" id="btn-save-profile">Enregistrer les paramètres</button>
+        <button type="button" class="btn btn-secondary" id="btn-backup-json">Sauvegarder (JSON)</button>
+        <button type="button" class="btn btn-secondary" id="btn-import-json">Restaurer (JSON)</button>
+        <input type="file" id="import-json-file" accept=".json,application/json" style="display:none;">
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;">
+      <div class="panel-title" style="font-size:1rem;">Sécurité du compte</div>
+      <div class="form-row" style="margin-top:10px;">
+        <div class="form-group"><label>Ancien mot de passe</label><input type="password" id="pwd-old" autocomplete="current-password"></div>
+        <div class="form-group"><label>Nouveau mot de passe</label><input type="password" id="pwd-new" autocomplete="new-password"></div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" id="btn-change-password">Changer le mot de passe</button>
       </div>
     </div>
 
@@ -914,6 +932,8 @@
 
       <div class="table-wrap" id="admin-users-container"></div>
       <p class="hint">Note : cette gestion est connectée au serveur (base SQLite). Le compte administrateur ne peut pas être banni ni supprimé. Un utilisateur banni est déconnecté automatiquement.</p>
+      <h3 style="margin-top:20px;margin-bottom:10px;font-size:1rem;">Journal d'activité (récent)</h3>
+      <div class="table-wrap" id="admin-logs-container"></div>
     </div>
 
   </main>
@@ -1336,6 +1356,7 @@
       showSection('ajouter', document.querySelector('.menu-btn[data-section="ajouter"]'));
     }
     maybeShowSetup();
+    await loadStudentsFromServer();
     refreshFilterOptions();
     updateStats();
     renderCurrentSection();
@@ -1360,8 +1381,15 @@
       if (!users.length) { container.innerHTML = `<div class="empty-state"><div class="icon">👥</div><p>Aucun utilisateur.</p></div>`; return; }
       const rows = users.map(u => {
         const isAdmin = u.role === 'admin';
-        const status = isAdmin ? '<span class="status-badge status-admin">Admin</span>' : (u.banned ? '<span class="status-badge status-banned">Banni</span>' : '<span class="status-badge status-active">Actif</span>');
+        const status = u.banned ? '<span class="status-badge status-banned">Banni</span>' : '<span class="status-badge status-active">Actif</span>';
         const date = u.createdAt ? new Date(u.createdAt).toLocaleDateString('fr-FR') : '—';
+        const roleSelect = isAdmin ? '<span class="status-badge status-admin">Admin</span>' : `
+          <select data-user-action="role" data-id="${escapeHtml(u.id)}" style="padding:6px 8px;min-width:130px;">
+            <option value="user" ${u.role==='user'?'selected':''}>Utilisateur</option>
+            <option value="enseignant" ${u.role==='enseignant'?'selected':''}>Enseignant</option>
+            <option value="secretaire" ${u.role==='secretaire'?'selected':''}>Secrétaire</option>
+            <option value="admin" ${u.role==='admin'?'selected':''}>Admin</option>
+          </select>`;
         const actions = isAdmin ? '<span class="muted">Compte protégé</span>' : `
           <div class="actions-cell">
             <button type="button" class="btn btn-secondary btn-sm" data-user-action="toggle-ban" data-id="${escapeHtml(u.id)}" data-banned="${u.banned ? '1' : '0'}">${u.banned ? 'Débannir' : 'Bannir'}</button>
@@ -1370,14 +1398,15 @@
         return `<tr>
           <td><strong>${escapeHtml(u.name || '—')}</strong>${currentUser && currentUser.id === u.id ? ' <span class="muted">(vous)</span>' : ''}</td>
           <td>${escapeHtml(u.email || '—')}</td>
+          <td>${roleSelect}</td>
           <td>${status}</td>
           <td>${escapeHtml(date)}</td>
           <td>${actions}</td>
         </tr>`;
       }).join('');
       container.innerHTML = `
-        <table style="min-width:680px;">
-          <thead><tr><th>Nom</th><th>E-mail</th><th>Statut</th><th>Créé le</th><th>Actions</th></tr></thead>
+        <table style="min-width:860px;">
+          <thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Statut</th><th>Créé le</th><th>Actions</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>`;
     } catch (err) {
@@ -1491,39 +1520,42 @@
     };
   }
 
-  function loadEtudiants() {
+  function loadEtudiantsLocalCache() {
     try {
       let raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        for (const k of OLD_KEYS) {
-          raw = localStorage.getItem(k);
-          if (raw) break;
-        }
-      }
+      if (!raw) { for (const k of OLD_KEYS) { raw = localStorage.getItem(k); if (raw) break; } }
       if (!raw) return [];
       const parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) return [];
       const list = parsed.map(sanitizeStudent).filter(Boolean);
-      // dédoublonnage doux
-      const seen = new Set();
-      const out = [];
-      for (const s of list) {
-        const k = studentKey(s);
-        if (seen.has(k)) continue;
-        seen.add(k);
-        out.push(s);
-      }
+      const seen = new Set(); const out = [];
+      for (const item of list) { const k = studentKey(item); if (seen.has(k)) continue; seen.add(k); out.push(item); }
       return out;
-    } catch {
-      return [];
+    } catch { return []; }
+  }
+
+  function saveEtudiants() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(etudiants)); } catch {} }
+
+  async function loadStudentsFromServer() {
+    try {
+      const data = await api('/api/students', { method: 'GET' });
+      etudiants = Array.isArray(data.students) ? data.students.map(sanitizeStudent).filter(Boolean) : [];
+      studentsLoadedFromServer = true;
+      saveEtudiants();
+      return true;
+    } catch (err) {
+      etudiants = loadEtudiantsLocalCache();
+      studentsLoadedFromServer = false;
+      console.warn('Chargement serveur impossible, cache local utilisé.', err);
+      return false;
     }
   }
 
-  function saveEtudiants() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(etudiants));
-  }
+  async function apiCreateStudent(payload) { const data = await api('/api/students', { method:'POST', body: JSON.stringify(payload) }); return sanitizeStudent(data.student); }
+  async function apiUpdateStudent(id, payload) { const data = await api(`/api/students/${encodeURIComponent(id)}`, { method:'PUT', body: JSON.stringify(payload) }); return sanitizeStudent(data.student); }
+  async function apiDeleteStudent(id) { await api(`/api/students/${encodeURIComponent(id)}`, { method:'DELETE' }); }
+  async function apiBulkDeleteStudents(ids) { return await api('/api/students/bulk-delete', { method:'POST', body: JSON.stringify({ ids }) }); }
 
-  // ── NAVIGATION ───────────────────────────────────────────────────────────
   function showSection(id, btn) {
     if (id === 'admin' && (!currentUser || currentUser.role !== 'admin')) {
       showToast("Accès réservé à l'administrateur.", 'error');
@@ -1539,7 +1571,7 @@
     if (id === 'moyenne') renderMoyenne();
     if (id === 'meilleur') renderMeilleur();
     if (id === 'profil') renderProfil();
-    if (id === 'admin') renderAdminUsers();
+    if (id === 'admin') { renderAdminUsers(); renderAdminLogs(); }
   }
 
   // ── TOAST ────────────────────────────────────────────────────────────────
@@ -1565,10 +1597,17 @@
     if (note >= 10) return 'Passable';
     return 'Insuffisant';
   }
+  function appreciationFor(note) {
+    if (note >= 16) return 'Excellent travail';
+    if (note >= 14) return 'Très bien';
+    if (note >= 12) return 'Bon travail';
+    if (note >= 10) return 'Passable';
+    return 'Doit fournir plus d’efforts';
+  }
   function mentionBadge(note) {
     const m = mentionFor(note);
     const cls = note >= 14 ? 'badge-green' : note >= 10 ? 'badge-yellow' : 'badge-red';
-    return `<span class="badge ${cls}">${m}</span>`;
+    return `<span class="badge ${cls}" title="${escapeHtml(appreciationFor(note))}">${m}</span>`;
   }
   function niveauBadge(niveau) {
     const n = normalizeText(niveau);
@@ -1778,7 +1817,7 @@
     document.getElementById('inp-nom').focus();
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     clearErrors();
 
@@ -1810,27 +1849,27 @@
     if (!ok) return;
 
     const note = clampNote(Number(noteRaw));
-    if (editingId) {
-      const etu = etudiants.find(e => e.id === editingId);
-      if (!etu) { showToast("Étudiant introuvable.", 'error'); resetForm(); return; }
-      Object.assign(etu, { nom, matricule, sexe, niveau, annee, filiere, anneeScolaire, promotion, periode, note });
+    const payload = { nom, matricule, sexe, niveau, annee, filiere, anneeScolaire, promotion, periode, note };
+    try {
+      if (editingId) {
+        const saved = await apiUpdateStudent(editingId, payload);
+        const idx = etudiants.findIndex(e => e.id === editingId);
+        if (idx >= 0) etudiants[idx] = saved; else etudiants.unshift(saved);
+        showToast(`✅ ${nom} a été modifié avec succès.`, 'success');
+      } else {
+        const saved = await apiCreateStudent(payload);
+        etudiants.unshift(saved);
+        showToast(`✅ ${nom} ajouté avec succès.`, 'success');
+      }
       saveEtudiants();
       updateStats();
-      showToast(`✅ ${nom} a été modifié avec succès.`, 'success');
       resetForm();
+      document.getElementById('inp-nom').focus();
       renderCurrentSection();
       refreshFilterOptions();
-      return;
+    } catch (err) {
+      showToast(err.message || 'Erreur lors de l’enregistrement.', 'error');
     }
-
-    etudiants.push({ id: uid(), nom, matricule, sexe, niveau, annee, filiere, anneeScolaire, promotion, periode, note, createdAt: Date.now() });
-    saveEtudiants();
-    updateStats();
-    resetForm();
-    document.getElementById('inp-nom').focus();
-    showToast(`✅ ${nom} ajouté avec succès.`, 'success');
-    renderCurrentSection();
-    refreshFilterOptions();
   }
 
   // ── FILTRES LISTE ────────────────────────────────────────────────────────
@@ -1840,11 +1879,13 @@
     const filiereSel = document.getElementById('fil-filiere');
     const anneeScolaireSel = document.getElementById('fil-annee-scolaire');
     const promotionSel = document.getElementById('fil-promotion');
+    const periodeSel = document.getElementById('fil-periode');
     const niveauVal = niveauSel.value;
     const anneeVal = anneeSel.value;
     const filiereVal = filiereSel.value;
     const anneeScolaireVal = anneeScolaireSel.value;
     const promotionVal = promotionSel.value;
+    const periodeVal = periodeSel ? periodeSel.value : '';
 
     const annees = Array.from(new Set(
       etudiants
@@ -1877,6 +1918,12 @@
     )).sort((a,b)=>a.localeCompare(b,'fr',{sensitivity:'base',numeric:true}));
     promotionSel.innerHTML = '<option value="">Toutes les promotions</option>' + promotions.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
     if (promotions.includes(promotionVal)) promotionSel.value = promotionVal;
+
+    if (periodeSel) {
+      const periodes = Array.from(new Set(etudiants.map(e => normalizeText(e.periode)).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'fr',{sensitivity:'base',numeric:true}));
+      periodeSel.innerHTML = '<option value="">Toutes les périodes</option>' + periodes.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+      if (periodes.includes(periodeVal)) periodeSel.value = periodeVal;
+    }
   }
 
   function getFilteredSortedEtudiants() {
@@ -1887,7 +1934,12 @@
     const filiere = document.getElementById('fil-filiere').value;
     const anneeScolaire = document.getElementById('fil-annee-scolaire').value;
     const promotion = document.getElementById('fil-promotion').value;
+    const periode = document.getElementById('fil-periode') ? document.getElementById('fil-periode').value : '';
     const resultat = document.getElementById('fil-resultat').value;
+    const noteMinRaw = document.getElementById('fil-note-min') ? document.getElementById('fil-note-min').value : '';
+    const noteMaxRaw = document.getElementById('fil-note-max') ? document.getElementById('fil-note-max').value : '';
+    const noteMin = noteMinRaw !== '' ? Number(noteMinRaw) : null;
+    const noteMax = noteMaxRaw !== '' ? Number(noteMaxRaw) : null;
     const maxNote = etudiants.length ? Math.max(...etudiants.map(e => e.note)) : null;
     const minNote = etudiants.length ? Math.min(...etudiants.map(e => e.note)) : null;
 
@@ -1897,6 +1949,9 @@
       if (filiere && e.filiere !== filiere) return false;
       if (anneeScolaire && e.anneeScolaire !== anneeScolaire) return false;
       if (promotion && e.promotion !== promotion) return false;
+      if (periode && e.periode !== periode) return false;
+      if (noteMin !== null && Number.isFinite(noteMin) && e.note < noteMin) return false;
+      if (noteMax !== null && Number.isFinite(noteMax) && e.note > noteMax) return false;
       if (resultat === 'admis' && e.note < 10) return false;
       if (resultat === 'ajournes' && e.note >= 10) return false;
       if (resultat === 'top' && e.note !== maxNote) return false;
@@ -1964,6 +2019,13 @@
       return;
     }
 
+    // rang (ex aequo) sur la liste affichée
+    const sortedByNote = [...list].sort((a,b)=>b.note-a.note);
+    let rank = 0; let last = null;
+    const rankMap = new Map();
+    sortedByNote.forEach((e,i)=>{ if(last===null || e.note!==last){ rank = i+1; last=e.note; } rankMap.set(e.id, rank); });
+    list.forEach(e => e.__rang = rankMap.get(e.id) || '-');
+
     const rowsHtml = [];
     let index = 0;
 
@@ -1985,7 +2047,8 @@
           <td>${e.promotion ? escapeHtml(e.promotion) : '<span style="color:var(--muted)">—</span>'}</td>
           <td>${e.periode ? escapeHtml(e.periode) : '<span style="color:var(--muted)">—</span>'}</td>
           <td>${noteBadge(e.note)}</td>
-          <td>${mentionBadge(e.note)}</td>
+          <td><span class="badge badge-blue">${e.__rang || '-'}</span></td>
+          <td>${mentionBadge(e.note)}<div style="font-size:0.72rem;color:var(--muted);margin-top:4px;">${escapeHtml(appreciationFor(e.note))}</div></td>
           <td class="actions-col">
             <div class="actions-cell">
               <button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-id="${escapeHtml(e.id)}">Modifier</button>
@@ -2007,7 +2070,7 @@
       for (const [key, items] of groups.entries()) {
         rowsHtml.push(`
           <tr class="group-row">
-            <td colspan="13">${escapeHtml(key)} <span class="group-count">(${items.length} étudiant${items.length > 1 ? 's' : ''})</span></td>
+            <td colspan="14">${escapeHtml(key)} <span class="group-count">(${items.length} étudiant${items.length > 1 ? 's' : ''})</span></td>
           </tr>`);
         items.forEach(renderRow);
       }
@@ -2028,6 +2091,7 @@
             <th>Promotion</th>
             <th>Période</th>
             <th>Note</th>
+            <th>Rang</th>
             <th>Mention</th>
             <th class="actions-col">Actions</th>
           </tr>
@@ -2063,14 +2127,17 @@
       title: 'Supprimer un étudiant',
       message: `Voulez-vous vraiment supprimer « ${etu.nom} » ? Cette action est irréversible.`,
       confirmLabel: 'Supprimer',
-      onConfirm: () => {
-        etudiants = etudiants.filter(e => e.id !== id);
-        if (editingId === id) resetForm();
-        saveEtudiants();
-        updateStats();
-        refreshFilterOptions();
-        renderCurrentSection();
-        showToast(`🗑️ ${etu.nom} a été supprimé.`, 'info');
+      onConfirm: async () => {
+        try {
+          await apiDeleteStudent(id);
+          etudiants = etudiants.filter(e => e.id !== id);
+          if (editingId === id) resetForm();
+          saveEtudiants();
+          updateStats();
+          refreshFilterOptions();
+          renderCurrentSection();
+          showToast(`🗑️ ${etu.nom} a été supprimé.`, 'info');
+        } catch (err) { showToast(err.message || 'Suppression impossible.', 'error'); }
       }
     });
   }
@@ -2081,14 +2148,17 @@
       title: 'Tout effacer',
       message: `Voulez-vous supprimer les ${etudiants.length} étudiant${etudiants.length > 1 ? 's' : ''} enregistré${etudiants.length > 1 ? 's' : ''} ? Cette action est irréversible.`,
       confirmLabel: 'Tout effacer',
-      onConfirm: () => {
-        etudiants = [];
-        resetForm();
-        saveEtudiants();
-        updateStats();
-        refreshFilterOptions();
-        renderCurrentSection();
-        showToast('Tous les étudiants ont été supprimés.', 'info');
+      onConfirm: async () => {
+        try {
+          await apiBulkDeleteStudents(etudiants.map(e => e.id));
+          etudiants = [];
+          resetForm();
+          saveEtudiants();
+          updateStats();
+          refreshFilterOptions();
+          renderCurrentSection();
+          showToast('Tous les étudiants ont été supprimés.', 'info');
+        } catch (err) { showToast(err.message || 'Suppression impossible.', 'error'); }
       }
     });
   }
@@ -2222,13 +2292,17 @@
       const matKey = normalizeKey(matricule);
       if (matKey && existingMatricules.has(matKey)) { skipped++; continue; }
 
-      const student = { id: uid(), nom, matricule, sexe, niveau: finalNiveau, annee: finalAnnee, filiere: finalFiliere, anneeScolaire, promotion, note: clampNote(noteNum), createdAt: Date.now() };
-      const key = studentKey(student);
+      const studentPayload = { nom, matricule, sexe, niveau: finalNiveau, annee: finalAnnee, filiere: finalFiliere, anneeScolaire, promotion, periode:'', note: clampNote(noteNum) };
+      const key = studentKey({ ...studentPayload, anneeScolaire, promotion });
       if (existing.has(key)) { skipped++; continue; }
-      existing.add(key);
-      if (matKey) existingMatricules.add(matKey);
-      etudiants.push(student);
-      added++;
+      if (matKey && existingMatricules.has(matKey)) { skipped++; continue; }
+      try {
+        const saved = await apiCreateStudent(studentPayload);
+        etudiants.push(saved);
+        existing.add(key);
+        if (matKey) existingMatricules.add(matKey);
+        added++;
+      } catch { skipped++; }
     }
 
     saveEtudiants();
@@ -2286,6 +2360,9 @@
     document.getElementById('fil-filiere').value = '';
     document.getElementById('fil-annee-scolaire').value = '';
     document.getElementById('fil-promotion').value = '';
+    if (document.getElementById('fil-periode')) document.getElementById('fil-periode').value = '';
+    if (document.getElementById('fil-note-min')) document.getElementById('fil-note-min').value = '';
+    if (document.getElementById('fil-note-max')) document.getElementById('fil-note-max').value = '';
     document.getElementById('fil-resultat').value = 'all';
     refreshFilterOptions();
   }
@@ -2368,6 +2445,28 @@
         </div>
       </div>` : '';
 
+    const bars = byNiveau.map(x => {
+      const pct = Math.max(0, Math.min(100, (x.avg/20)*100));
+      return `<div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:4px;"><span>${escapeHtml(x.n)}</span><span>${x.avg.toFixed(2)}/20</span></div>
+        <div style="height:10px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));"></div></div>
+      </div>`;
+    }).join('');
+
+    const passPct = vals.length ? (pass/vals.length)*100 : 0;
+    const chartHtml = `
+      <div style="margin-top:18px;text-align:left">
+        <div style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;font-weight:600;">Tableau de bord (simple)</div>
+        <div class="mini-stat" style="margin-bottom:12px;">
+          <div class="k">Réussite vs échec</div>
+          <div style="height:14px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;margin-top:8px;">
+            <div style="width:${passPct}%;height:100%;background:linear-gradient(90deg,#2dd4a3,#4fefc2);"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--muted);margin-top:6px;"><span>Admis ${pass}</span><span>Ajournés ${fail}</span></div>
+        </div>
+        ${bars ? `<div class="mini-stat">${bars}</div>` : ''}
+      </div>`;
+
     container.innerHTML = `
       <div class="result-card">
         <div class="big-num">${moy.toFixed(2)}</div>
@@ -2403,6 +2502,7 @@
           </div>
         </div>
         ${niveauHtml}
+        ${chartHtml}
       </div>`;
   }
 
@@ -2585,13 +2685,18 @@
     if (!annee) { showAuthError('err-calc-add', "Veuillez sélectionner l'année."); return; }
     if (!filiere) { showAuthError('err-calc-add', "Veuillez saisir la filière."); return; }
 
-    etudiants.push({ id: uid(), nom, matricule, sexe, niveau, annee, filiere, anneeScolaire, promotion, periode, note, createdAt: Date.now() });
-    saveEtudiants();
-    updateStats();
-    refreshFilterOptions();
-    renderCurrentSection();
-    closeCalcAddModal();
-    showToast(`✅ ${nom} ajouté à la liste (note: ${note.toFixed(2)}).`, 'success');
+    try {
+      const saved = await apiCreateStudent({ nom, matricule, sexe, niveau, annee, filiere, anneeScolaire, promotion, periode, note });
+      etudiants.unshift(saved);
+      saveEtudiants();
+      updateStats();
+      refreshFilterOptions();
+      renderCurrentSection();
+      closeCalcAddModal();
+      showToast(`✅ ${nom} ajouté à la liste (note: ${note.toFixed(2)}).`, 'success');
+    } catch (err) {
+      showAuthError('err-calc-add', err.message || "Erreur lors de l'ajout.");
+    }
   }
 
   function handleAddFromCalc() {
@@ -2606,6 +2711,61 @@
     });
   }
 
+  async function changePassword() {
+    const oldPassword = document.getElementById('pwd-old').value;
+    const newPassword = document.getElementById('pwd-new').value;
+    if (!oldPassword || !newPassword) { showToast('Remplissez les deux champs mot de passe.', 'error'); return; }
+    try {
+      await api('/api/me/password', { method:'POST', body: JSON.stringify({ oldPassword, newPassword }) });
+      document.getElementById('pwd-old').value = '';
+      document.getElementById('pwd-new').value = '';
+      showToast('Mot de passe modifié.', 'success');
+    } catch (err) { showToast(err.message || 'Impossible de changer le mot de passe.', 'error'); }
+  }
+
+  async function backupJson() {
+    try {
+      const data = await api('/api/backup', { method:'GET' });
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'sauvegarde_etudiants.json';
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      showToast('Sauvegarde JSON téléchargée.', 'success');
+    } catch (err) { showToast(err.message || 'Sauvegarde impossible.', 'error'); }
+  }
+
+  async function restoreJsonFile(file) {
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      const list = Array.isArray(data.students) ? data.students : (Array.isArray(data) ? data : []);
+      let added = 0;
+      for (const raw of list) {
+        const st = sanitizeStudent(raw);
+        if (!st) continue;
+        try {
+          const saved = await apiCreateStudent(st);
+          etudiants.unshift(saved); added++;
+        } catch {}
+      }
+      saveEtudiants(); updateStats(); refreshFilterOptions(); renderCurrentSection();
+      showToast(`Restauration terminée: ${added} étudiant(s) importé(s).`, 'success');
+    } catch (err) { showToast('Fichier JSON invalide.', 'error'); }
+  }
+
+  async function renderAdminLogs() {
+    if (!currentUser || currentUser.role !== 'admin') return;
+    const container = document.getElementById('admin-logs-container');
+    try {
+      const data = await api('/api/admin/logs', { method:'GET' });
+      const logs = Array.isArray(data.logs) ? data.logs : [];
+      if (!logs.length) { container.innerHTML = '<div class="empty-state"><p>Aucun journal.</p></div>'; return; }
+      container.innerHTML = `<table style="min-width:680px;"><thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Détails</th></tr></thead><tbody>${
+        logs.map(l => `<tr><td>${escapeHtml(new Date(l.created_at).toLocaleString('fr-FR'))}</td><td>${escapeHtml(l.user_email||'—')}</td><td>${escapeHtml(l.action||'')}</td><td>${escapeHtml(l.details||'')}</td></tr>`).join('')
+      }</tbody></table>`;
+    } catch { container.innerHTML = '<div class="empty-state"><p>Impossible de charger les journaux.</p></div>'; }
+  }
+
   // ── ÉVÉNEMENTS ───────────────────────────────────────────────────────────
   document.addEventListener('DOMContentLoaded', async () => {
     // Auth
@@ -2616,6 +2776,10 @@
     document.getElementById('btn-logout').addEventListener('click', logout);
     document.getElementById('setup-save').addEventListener('click', saveSetup);
     document.getElementById('btn-save-profile').addEventListener('click', saveProfile);
+    document.getElementById('btn-change-password').addEventListener('click', changePassword);
+    document.getElementById('btn-backup-json').addEventListener('click', backupJson);
+    document.getElementById('btn-import-json').addEventListener('click', () => document.getElementById('import-json-file').click());
+    document.getElementById('import-json-file').addEventListener('change', async (e) => { const f=e.target.files&&e.target.files[0]; if(f) await restoreJsonFile(f); e.target.value=''; });
     document.getElementById('logo-input').addEventListener('change', async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -2675,7 +2839,10 @@
     document.getElementById('fil-filiere').addEventListener('change', renderListe);
     document.getElementById('fil-annee-scolaire').addEventListener('change', () => { refreshFilterOptions(); renderListe(); });
     document.getElementById('fil-promotion').addEventListener('change', renderListe);
+    document.getElementById('fil-periode').addEventListener('change', renderListe);
     document.getElementById('fil-resultat').addEventListener('change', renderListe);
+    document.getElementById('fil-note-min').addEventListener('input', renderListe);
+    document.getElementById('fil-note-max').addEventListener('input', renderListe);
 
     // Calcul des notes
     document.getElementById('calc-periode-type').addEventListener('change', refreshCalcPeriodes);
@@ -2775,6 +2942,15 @@
       const id = btn.dataset.id;
       if (btn.dataset.userAction === 'toggle-ban') toggleBanUser(id, btn.dataset.banned === '1');
       if (btn.dataset.userAction === 'delete-user') deleteUser(id);
+    });
+    document.getElementById('admin-users-container').addEventListener('change', async (e) => {
+      const sel = e.target.closest('select[data-user-action="role"]');
+      if (!sel || !currentUser || currentUser.role !== 'admin') return;
+      try {
+        await api(`/api/admin/users/${encodeURIComponent(sel.dataset.id)}/role`, { method:'POST', body: JSON.stringify({ role: sel.value }) });
+        showToast('Rôle mis à jour.', 'success');
+        await renderAdminUsers();
+      } catch (err) { showToast(err.message || 'Impossible de modifier le rôle.', 'error'); }
     });
 
     // Initialisation
