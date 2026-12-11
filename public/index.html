@@ -470,6 +470,9 @@
     <button class="menu-btn" data-section="meilleur">
       <span class="icon">🏆</span> Meilleure note
     </button>
+    <button class="menu-btn" data-section="profil" id="menu-profil">
+      <span class="icon">👤</span> Profil
+    </button>
     <button class="menu-btn admin-only" data-section="admin" id="menu-admin">
       <span class="icon">🛡️</span> Administration
     </button>
@@ -597,9 +600,23 @@
     <!-- SECTION 2 : Liste -->
     <div class="section" id="sec-liste">
       <div id="print-area">
-        <h2>Liste des étudiants – CFP-STAT</h2>
-        <p id="print-meta"></p>
-        <p id="print-filters"></p>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <img id="print-logo" src="" alt="Logo" style="width:64px;height:64px;object-fit:contain;display:none;border-radius:8px;">
+            <div>
+              <h2 id="print-title" style="margin:0;">Liste des étudiants – CFP-STAT</h2>
+              <p id="print-meta" style="margin:4px 0 0 0;"></p>
+              <p id="print-filters" style="margin:2px 0 0 0;"></p>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="text-align:right;">
+              <div id="print-user-name" style="font-size:12px;font-weight:600;color:#333;"></div>
+              <div style="font-size:11px;color:#666;">Utilisateur</div>
+            </div>
+            <img id="print-user-photo" src="" alt="Profil" style="width:52px;height:52px;object-fit:cover;border-radius:50%;display:none;border:1px solid #ccc;">
+          </div>
+        </div>
       </div>
 
       <div class="panel-title">Liste des étudiants</div>
@@ -673,6 +690,69 @@
       <div class="panel-title">Meilleure note</div>
       <div class="panel-sub">L'étudiant (ou les étudiants) ayant obtenu la note la plus élevée.</div>
       <div id="meilleur-container"></div>
+    </div>
+
+    <!-- SECTION PROFIL -->
+    <div class="section" id="sec-profil">
+      <div class="panel-title">Profil</div>
+      <div class="panel-sub">Gérez vos informations, votre photo de profil et le logo de l'établissement (utilisé sur les impressions).</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Photo de profil</label>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+            <img id="profile-photo-preview" src="" alt="Photo de profil" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:1px solid var(--border);background:var(--card);display:none;">
+            <div id="profile-photo-placeholder" style="width:72px;height:72px;border-radius:50%;border:1px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:1.5rem;">👤</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="file" id="profile-photo-input" accept="image/*" style="max-width:260px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-remove-profile-photo">Retirer</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Logo de l'établissement (pour impression)</label>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+            <img id="logo-preview" src="" alt="Logo établissement" style="width:72px;height:72px;border-radius:14px;object-fit:contain;border:1px solid var(--border);background:#fff;display:none;padding:4px;">
+            <div id="logo-placeholder" style="width:72px;height:72px;border-radius:14px;border:1px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:1.5rem;">🏫</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="file" id="logo-input" accept="image/*" style="max-width:260px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-remove-logo">Retirer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nom affiché</label>
+          <input type="text" id="profile-name" placeholder="Votre nom" />
+        </div>
+        <div class="form-group">
+          <label>Adresse e-mail</label>
+          <input type="text" id="profile-email" disabled />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nom de l'établissement</label>
+          <input type="text" id="profile-etablissement" placeholder="Ex : CFP-STAT" />
+        </div>
+        <div class="form-group">
+          <label>Année scolaire par défaut</label>
+          <input type="text" id="profile-annee" placeholder="Ex : 2025-2026" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Filières de l'établissement (une par ligne)</label>
+        <textarea id="profile-filieres" rows="5" placeholder="Une filière par ligne"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-primary" id="btn-save-profile">Enregistrer le profil</button>
+      </div>
+      <p class="hint">La photo de profil et le logo seront affichés sur la version imprimée (en-tête de la liste).</p>
     </div>
 
     <!-- SECTION 5 : Admin -->
@@ -761,7 +841,7 @@
 <script>
   // ── PARAMÈTRES ÉTABLISSEMENT (PAR UTILISATEUR) ───────────────────────────
   const SETTINGS_PREFIX = 'cfp-stat-settings-v1:';
-  window.appSettings = { etablissement: 'CFP-STAT', filieres: [], anneeScolaireDefaut: '', setupDone: false };
+  window.appSettings = { etablissement: 'CFP-STAT', filieres: [], anneeScolaireDefaut: '', setupDone: false, logo: '', profilePhoto: '', displayName: '' };
 
   function settingsKey() {
     const id = (currentUser && (currentUser.id || currentUser.email)) || 'guest';
@@ -770,15 +850,18 @@
   function loadAppSettings() {
     try {
       const raw = localStorage.getItem(settingsKey());
-      if (!raw) return { etablissement: 'CFP-STAT', filieres: [], anneeScolaireDefaut: '', setupDone: false };
+      if (!raw) return { etablissement: 'CFP-STAT', filieres: [], anneeScolaireDefaut: '', setupDone: false, logo: '', profilePhoto: '', displayName: '' };
       const s = JSON.parse(raw);
       return {
         etablissement: normalizeText(s.etablissement) || 'CFP-STAT',
         filieres: Array.isArray(s.filieres) ? s.filieres.map(normalizeText).filter(Boolean) : [],
         anneeScolaireDefaut: normalizeText(s.anneeScolaireDefaut),
-        setupDone: !!s.setupDone
+        setupDone: !!s.setupDone,
+        logo: typeof s.logo === 'string' ? s.logo : '',
+        profilePhoto: typeof s.profilePhoto === 'string' ? s.profilePhoto : '',
+        displayName: normalizeText(s.displayName || '')
       };
-    } catch { return { etablissement: 'CFP-STAT', filieres: [], anneeScolaireDefaut: '', setupDone: false }; }
+    } catch { return { etablissement: 'CFP-STAT', filieres: [], anneeScolaireDefaut: '', setupDone: false, logo: '', profilePhoto: '', displayName: '' }; }
   }
   function saveAppSettings() {
     localStorage.setItem(settingsKey(), JSON.stringify(window.appSettings));
@@ -786,13 +869,29 @@
   function applyAppSettings() {
     const name = normalizeText(window.appSettings.etablissement) || 'CFP-STAT';
     document.title = `Gestionnaire d'Étudiants – ${name}`;
-    const brand = document.querySelector('.header-left h1');
     const sub = document.querySelector('.header-left span');
     if (sub) sub.textContent = `${name} · Gestion des notes, classes et filières`;
-    const printTitle = document.querySelector('#print-area h2');
+    const printTitle = document.getElementById('print-title');
     if (printTitle) printTitle.textContent = `Liste des étudiants – ${name}`;
-    const loginBrand = document.querySelector('.auth-brand p');
-    if (loginBrand) loginBrand.textContent = "Connectez-vous pour accéder au gestionnaire d'étudiants.";
+
+    const logo = window.appSettings.logo || '';
+    const photo = window.appSettings.profilePhoto || '';
+    const printLogo = document.getElementById('print-logo');
+    const printPhoto = document.getElementById('print-user-photo');
+    if (printLogo) { printLogo.src = logo; printLogo.style.display = logo ? 'block' : 'none'; }
+    if (printPhoto) { printPhoto.src = photo; printPhoto.style.display = photo ? 'block' : 'none'; }
+
+    const displayName = window.appSettings.displayName || (currentUser ? (currentUser.name || currentUser.email) : '');
+    const printUserName = document.getElementById('print-user-name');
+    if (printUserName) printUserName.textContent = displayName || '';
+
+    // aperçu profil
+    const prev = document.getElementById('profile-photo-preview');
+    const ph = document.getElementById('profile-photo-placeholder');
+    if (prev && ph) { prev.src = photo; prev.style.display = photo ? 'block' : 'none'; ph.style.display = photo ? 'none' : 'flex'; }
+    const logoPrev = document.getElementById('logo-preview');
+    const logoPh = document.getElementById('logo-placeholder');
+    if (logoPrev && logoPh) { logoPrev.src = logo; logoPrev.style.display = logo ? 'block' : 'none'; logoPh.style.display = logo ? 'none' : 'flex'; }
   }
   function openSetupModal(force) {
     const s = window.appSettings;
@@ -826,7 +925,51 @@
   function maybeShowSetup() {
     window.appSettings = loadAppSettings();
     applyAppSettings();
+    if (currentUser && currentUser.role === 'admin') return; // pas de questionnaire pour l'admin
     if (!window.appSettings.setupDone) openSetupModal(true);
+  }
+
+  function readImageAsDataURL(file, maxSizeMB = 1.5) {
+    return new Promise((resolve, reject) => {
+      if (!file) return resolve('');
+      if (!file.type.startsWith('image/')) return reject(new Error('Le fichier doit être une image.'));
+      if (file.size > maxSizeMB * 1024 * 1024) return reject(new Error(`Image trop lourde (max ${maxSizeMB} Mo).`));
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Impossible de lire l’image.'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderProfil() {
+    if (!currentUser) return;
+    window.appSettings = loadAppSettings();
+    document.getElementById('profile-name').value = window.appSettings.displayName || currentUser.name || '';
+    document.getElementById('profile-email').value = currentUser.email || '';
+    document.getElementById('profile-etablissement').value = window.appSettings.etablissement || 'CFP-STAT';
+    document.getElementById('profile-annee').value = window.appSettings.anneeScolaireDefaut || '';
+    document.getElementById('profile-filieres').value = (window.appSettings.filieres || []).join('\n');
+    applyAppSettings();
+  }
+
+  async function saveProfile() {
+    if (!currentUser) return;
+    const displayName = normalizeText(document.getElementById('profile-name').value) || (currentUser.name || '');
+    const etab = normalizeText(document.getElementById('profile-etablissement').value) || 'CFP-STAT';
+    const anneeScolaireDefaut = normalizeText(document.getElementById('profile-annee').value);
+    const filieres = Array.from(new Set(String(document.getElementById('profile-filieres').value || '').split(/\n|,/).map(s => normalizeText(s)).filter(Boolean)));
+    window.appSettings = {
+      ...window.appSettings,
+      displayName,
+      etablissement: etab,
+      anneeScolaireDefaut,
+      filieres,
+      setupDone: true
+    };
+    saveAppSettings();
+    applyAppSettings();
+    refreshFiliereOptions(document.getElementById('inp-filiere').value);
+    showToast('Profil enregistré.', 'success');
   }
 
   // ── AUTH / BACKEND API ───────────────────────────────────────────────────
@@ -1148,6 +1291,7 @@
     if (id === 'liste') renderListe();
     if (id === 'moyenne') renderMoyenne();
     if (id === 'meilleur') renderMeilleur();
+    if (id === 'profil') renderProfil();
     if (id === 'admin') renderAdminUsers();
   }
 
@@ -1879,6 +2023,7 @@
 
   // ── IMPRESSION / PDF ─────────────────────────────────────────────────────
   function printListe() {
+    applyAppSettings();
     showSection('liste', document.querySelector('.menu-btn[data-section="liste"]'));
     // marquer la section liste pour l'impression
     document.querySelectorAll('.section').forEach(s => s.classList.remove('print-active'));
@@ -2067,6 +2212,31 @@
     document.getElementById('register-form').addEventListener('submit', handleRegister);
     document.getElementById('btn-logout').addEventListener('click', logout);
     document.getElementById('setup-save').addEventListener('click', saveSetup);
+    document.getElementById('btn-save-profile').addEventListener('click', saveProfile);
+    document.getElementById('profile-photo-input').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        window.appSettings.profilePhoto = await readImageAsDataURL(file, 1.5);
+        saveAppSettings(); applyAppSettings(); showToast('Photo de profil mise à jour.', 'success');
+      } catch (err) { showToast(err.message || 'Image invalide.', 'error'); }
+      e.target.value = '';
+    });
+    document.getElementById('logo-input').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        window.appSettings.logo = await readImageAsDataURL(file, 1.5);
+        saveAppSettings(); applyAppSettings(); showToast('Logo mis à jour.', 'success');
+      } catch (err) { showToast(err.message || 'Image invalide.', 'error'); }
+      e.target.value = '';
+    });
+    document.getElementById('btn-remove-profile-photo').addEventListener('click', () => {
+      window.appSettings.profilePhoto = ''; saveAppSettings(); applyAppSettings();
+    });
+    document.getElementById('btn-remove-logo').addEventListener('click', () => {
+      window.appSettings.logo = ''; saveAppSettings(); applyAppSettings();
+    });
     document.getElementById('setup-cancel').addEventListener('click', () => {
       if (!window.appSettings.setupDone) { showToast("Veuillez compléter la configuration initiale.", 'error'); return; }
       closeSetupModal();

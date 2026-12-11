@@ -5,10 +5,12 @@ const crypto = require('crypto');
 const { DatabaseSync } = require('node:sqlite');
 
 const PORT = process.env.PORT || 3000;
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'tramaha01@gmail.com').trim().toLowerCase();
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Admintra2006';
-const DB_PATH = path.join(__dirname, 'data.db');
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'admin@cfp-stat.ml').trim().toLowerCase();
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Admin@2026';
+const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'data.db');
 const PUBLIC_DIR = path.join(__dirname, 'public');
+
+fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 
 const db = new DatabaseSync(DB_PATH);
 db.exec(`
