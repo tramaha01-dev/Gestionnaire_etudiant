@@ -601,6 +601,13 @@
 
         <div class="form-row">
           <div class="form-group">
+            <label for="inp-periode">Période (Semestre/Trimestre)</label>
+            <input type="text" id="inp-periode" placeholder="Ex : Semestre 1 / Trimestre 2" maxlength="30" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
             <label for="inp-note">Note (0 – 20)</label>
             <input type="number" id="inp-note" placeholder="Ex : 15" min="0" max="20" step="0.01" />
             <div class="error-msg" id="err-note"></div>
@@ -648,6 +655,7 @@
           <option value="filiere">Grouper par filière</option>
           <option value="annee-scolaire">Grouper par année scolaire</option>
           <option value="promotion">Grouper par promotion</option>
+          <option value="periode">Grouper par période (semestre/trimestre)</option>
         </select>
         <select id="sel-sort" aria-label="Trier la liste">
           <option value="recent">Plus récents</option>
@@ -713,11 +721,25 @@
 
       <div class="form-row">
         <div class="form-group">
+          <label>Type de période</label>
+          <select id="calc-periode-type">
+            <option value="Semestre">Semestre</option>
+            <option value="Trimestre">Trimestre</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Période</label>
+          <select id="calc-periode"></select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
           <label>Filière</label>
           <select id="calc-filiere"></select>
         </div>
         <div class="form-group">
-          <label>Nom de l'étudiant (optionnel)</label>
+          <label>Nom de l'étudiant (pour ajout rapide)</label>
           <input type="text" id="calc-student-name" placeholder="Ex : Moussa KANTE" />
         </div>
       </div>
@@ -741,6 +763,7 @@
       <div class="form-actions" style="margin-top:14px;">
         <button type="button" class="btn btn-secondary btn-sm" id="btn-add-matiere">+ Ajouter une matière</button>
         <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-calc">Réinitialiser</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-add-from-calc">Ajouter à la liste</button>
       </div>
 
       <div class="result-card" style="margin-top:18px;">
@@ -936,6 +959,43 @@
     <div class="form-actions">
       <button type="button" class="btn btn-secondary" id="setup-cancel">Fermer</button>
       <button type="button" class="btn btn-primary" id="setup-save">Enregistrer et continuer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal ajout depuis calcul -->
+<div class="modal-overlay" id="calc-add-overlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="calc-add-title" style="max-width:620px;">
+    <h3 id="calc-add-title">Ajouter l'étudiant à la liste</h3>
+    <p>Complétez les informations manquantes avant d'ajouter cet étudiant.</p>
+    <div class="form-row">
+      <div class="form-group"><label>Nom</label><input type="text" id="calc-add-nom"></div>
+      <div class="form-group"><label>Matricule (optionnel)</label><input type="text" id="calc-add-matricule"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Sexe (optionnel)</label>
+        <select id="calc-add-sexe"><option value="">— Non précisé —</option><option value="M">Masculin</option><option value="F">Féminin</option></select>
+      </div>
+      <div class="form-group"><label>Niveau</label>
+        <select id="calc-add-niveau"><option value="">— Sélectionner —</option><option value="Licence">Licence</option><option value="Master">Master</option><option value="Doctorat">Doctorat</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Année</label><select id="calc-add-annee"></select></div>
+      <div class="form-group"><label>Filière</label><input type="text" id="calc-add-filiere" placeholder="Filière"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Année scolaire</label><input type="text" id="calc-add-annee-scolaire" placeholder="Ex: 2025-2026"></div>
+      <div class="form-group"><label>Promotion</label><input type="text" id="calc-add-promotion" placeholder="Ex: Licence 1 - Promo A"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Période</label><input type="text" id="calc-add-periode" disabled></div>
+      <div class="form-group"><label>Note générale</label><input type="text" id="calc-add-note" disabled></div>
+    </div>
+    <div class="error-msg" id="err-calc-add" style="margin-top:8px;"></div>
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" id="calc-add-cancel">Annuler</button>
+      <button type="button" class="btn btn-primary" id="calc-add-confirm">Ajouter</button>
     </div>
   </div>
 </div>
@@ -1425,6 +1485,7 @@
       filiere: filiere,
       anneeScolaire: normalizeText(raw.anneeScolaire || raw.annee_scolaire || ''),
       promotion: normalizeText(raw.promotion || ''),
+      periode: normalizeText(raw.periode || ''),
       note: clampNote(note),
       createdAt: Number(raw.createdAt) || Date.now()
     };
@@ -1683,6 +1744,7 @@
     const defAnnee = (window.appSettings && window.appSettings.anneeScolaireDefaut) ? window.appSettings.anneeScolaireDefaut : '';
     const anneeEl = document.getElementById('inp-annee-scolaire');
     if (anneeEl) anneeEl.value = defAnnee;
+    const pEl = document.getElementById('inp-periode'); if (pEl) pEl.value = '';
     document.getElementById('form-title').textContent = 'Ajouter un étudiant';
     document.getElementById('form-sub').textContent = "Renseignez les informations de l'étudiant. Les données sont sauvegardées automatiquement dans le navigateur.";
     document.getElementById('btn-submit').textContent = "Ajouter l'étudiant";
@@ -1705,6 +1767,7 @@
     setFiliereValue(etu.niveau, etu.filiere || '');
     document.getElementById('inp-annee-scolaire').value = etu.anneeScolaire || '';
     document.getElementById('inp-promotion').value = etu.promotion || '';
+    const pEl = document.getElementById('inp-periode'); if (pEl) pEl.value = etu.periode || '';
     document.getElementById('inp-note').value = String(etu.note);
     clearErrors();
     document.getElementById('form-title').textContent = "Modifier un étudiant";
@@ -1727,6 +1790,7 @@
     const filiere = getFiliereValue();
     const anneeScolaire = normalizeText(document.getElementById('inp-annee-scolaire').value);
     const promotion = normalizeText(document.getElementById('inp-promotion').value);
+    const periode = normalizeText((document.getElementById('inp-periode')||{}).value || '');
     const noteRaw = document.getElementById('inp-note').value.trim();
 
     let ok = true;
@@ -1749,7 +1813,7 @@
     if (editingId) {
       const etu = etudiants.find(e => e.id === editingId);
       if (!etu) { showToast("Étudiant introuvable.", 'error'); resetForm(); return; }
-      Object.assign(etu, { nom, matricule, sexe, niveau, annee, filiere, anneeScolaire, promotion, note });
+      Object.assign(etu, { nom, matricule, sexe, niveau, annee, filiere, anneeScolaire, promotion, periode, note });
       saveEtudiants();
       updateStats();
       showToast(`✅ ${nom} a été modifié avec succès.`, 'success');
@@ -1759,7 +1823,7 @@
       return;
     }
 
-    etudiants.push({ id: uid(), nom, matricule, sexe, niveau, annee, filiere, anneeScolaire, promotion, note, createdAt: Date.now() });
+    etudiants.push({ id: uid(), nom, matricule, sexe, niveau, annee, filiere, anneeScolaire, promotion, periode, note, createdAt: Date.now() });
     saveEtudiants();
     updateStats();
     resetForm();
@@ -1864,6 +1928,7 @@
     if (mode === 'filiere') return e.filiere || 'Filière non renseignée';
     if (mode === 'annee-scolaire') return e.anneeScolaire || 'Année scolaire non renseignée';
     if (mode === 'promotion') return e.promotion || 'Promotion non renseignée';
+    if (mode === 'periode') return e.periode || 'Période non renseignée';
     return '';
   }
 
@@ -1918,6 +1983,7 @@
           <td>${e.filiere ? escapeHtml(e.filiere) : '<span style="color:var(--muted)">—</span>'}</td>
           <td>${e.anneeScolaire ? escapeHtml(e.anneeScolaire) : '<span style="color:var(--muted)">—</span>'}</td>
           <td>${e.promotion ? escapeHtml(e.promotion) : '<span style="color:var(--muted)">—</span>'}</td>
+          <td>${e.periode ? escapeHtml(e.periode) : '<span style="color:var(--muted)">—</span>'}</td>
           <td>${noteBadge(e.note)}</td>
           <td>${mentionBadge(e.note)}</td>
           <td class="actions-col">
@@ -1941,7 +2007,7 @@
       for (const [key, items] of groups.entries()) {
         rowsHtml.push(`
           <tr class="group-row">
-            <td colspan="12">${escapeHtml(key)} <span class="group-count">(${items.length} étudiant${items.length > 1 ? 's' : ''})</span></td>
+            <td colspan="13">${escapeHtml(key)} <span class="group-count">(${items.length} étudiant${items.length > 1 ? 's' : ''})</span></td>
           </tr>`);
         items.forEach(renderRow);
       }
@@ -1960,6 +2026,7 @@
             <th>Filière</th>
             <th>Année scolaire</th>
             <th>Promotion</th>
+            <th>Période</th>
             <th>Note</th>
             <th>Mention</th>
             <th class="actions-col">Actions</th>
@@ -2181,10 +2248,10 @@
   // ── EXPORT CSV ───────────────────────────────────────────────────────────
   function exportCSV() {
     if (etudiants.length === 0) { showToast("Aucun étudiant à exporter.", 'error'); return; }
-    const header = ['Nom', 'Matricule', 'Sexe', 'Niveau', 'Année', 'Classe', 'Filière', 'Année scolaire', 'Promotion', 'Note', 'Mention'];
+    const header = ['Nom', 'Matricule', 'Sexe', 'Niveau', 'Année', 'Classe', 'Filière', 'Année scolaire', 'Promotion', 'Période', 'Note', 'Mention'];
     const rows = [...etudiants]
       .sort((a,b) => (a.anneeScolaire||'').localeCompare(b.anneeScolaire||'', 'fr', {numeric:true}) || (a.promotion||'').localeCompare(b.promotion||'', 'fr', {sensitivity:'base'}) || classeLabel(a).localeCompare(classeLabel(b), 'fr', {sensitivity:'base', numeric:true}) || a.nom.localeCompare(b.nom, 'fr', {sensitivity:'base'}))
-      .map(e => [e.nom, e.matricule || '', e.sexe || '', e.niveau || '', e.annee || '', classeLabel(e), e.filiere || '', e.anneeScolaire || '', e.promotion || '', e.note.toFixed(2), mentionFor(e.note)]);
+      .map(e => [e.nom, e.matricule || '', e.sexe || '', e.niveau || '', e.annee || '', classeLabel(e), e.filiere || '', e.anneeScolaire || '', e.promotion || '', e.periode || '', e.note.toFixed(2), mentionFor(e.note)]);
     const csv = [header, ...rows]
       .map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(';'))
       .join('\n');
@@ -2458,6 +2525,87 @@
     document.getElementById('calc-details').textContent = `Somme des coefficients : ${coefSum.toFixed(2)} · Mention : ${mentionFor(general)}`;
   }
 
+  function refreshCalcPeriodes() {
+    const type = document.getElementById('calc-periode-type').value;
+    const sel = document.getElementById('calc-periode');
+    const opts = type === 'Trimestre' ? ['Trimestre 1','Trimestre 2','Trimestre 3'] : ['Semestre 1','Semestre 2'];
+    sel.innerHTML = opts.map(o => `<option value="${o}">${o}</option>`).join('');
+  }
+
+  function getCalcGeneralNote() {
+    return Number(document.getElementById('calc-general').textContent) || 0;
+  }
+
+  function openCalcAddModal() {
+    const nom = normalizeName(document.getElementById('calc-student-name').value);
+    const filiere = document.getElementById('calc-filiere').value === '__AUTRE__' ? '' : document.getElementById('calc-filiere').value;
+    const periode = `${document.getElementById('calc-periode-type').value} - ${document.getElementById('calc-periode').value}`;
+    document.getElementById('calc-add-nom').value = nom;
+    document.getElementById('calc-add-matricule').value = '';
+    document.getElementById('calc-add-sexe').value = '';
+    document.getElementById('calc-add-niveau').value = '';
+    refreshCalcAddAnnees('');
+    document.getElementById('calc-add-filiere').value = filiere || '';
+    document.getElementById('calc-add-annee-scolaire').value = (window.appSettings && window.appSettings.anneeScolaireDefaut) || '';
+    document.getElementById('calc-add-promotion').value = '';
+    document.getElementById('calc-add-periode').value = periode;
+    document.getElementById('calc-add-note').value = getCalcGeneralNote().toFixed(2) + ' / 20';
+    showAuthError('err-calc-add', '');
+    const o = document.getElementById('calc-add-overlay');
+    o.classList.add('show'); o.setAttribute('aria-hidden','false');
+  }
+  function closeCalcAddModal() {
+    const o = document.getElementById('calc-add-overlay');
+    o.classList.remove('show'); o.setAttribute('aria-hidden','true');
+  }
+  function refreshCalcAddAnnees(selected) {
+    const niveau = document.getElementById('calc-add-niveau').value;
+    const sel = document.getElementById('calc-add-annee');
+    if (!niveau || !NIVEAUX[niveau]) { sel.innerHTML = '<option value="">— Sélectionner un niveau —</option>'; return; }
+    sel.innerHTML = '<option value="">— Sélectionner —</option>' + NIVEAUX[niveau].annees.map(a => `<option value="${a}">${niveau} ${a}</option>`).join('');
+    if (selected) sel.value = selected;
+  }
+
+  function submitCalcAdd() {
+    const nom = normalizeName(document.getElementById('calc-add-nom').value);
+    const matricule = normalizeText(document.getElementById('calc-add-matricule').value);
+    const sexe = document.getElementById('calc-add-sexe').value;
+    const niveau = document.getElementById('calc-add-niveau').value;
+    const annee = document.getElementById('calc-add-annee').value;
+    const filiere = normalizeText(document.getElementById('calc-add-filiere').value);
+    const anneeScolaire = normalizeText(document.getElementById('calc-add-annee-scolaire').value);
+    const promotion = normalizeText(document.getElementById('calc-add-promotion').value);
+    const periode = normalizeText(document.getElementById('calc-add-periode').value);
+    const note = clampNote(getCalcGeneralNote());
+
+    const eNom = validerNom(nom, null, niveau, annee, filiere);
+    if (eNom) { showAuthError('err-calc-add', eNom); return; }
+    if (matricule) { const eMat = validerMatricule(matricule, null); if (eMat) { showAuthError('err-calc-add', eMat); return; } }
+    if (!niveau) { showAuthError('err-calc-add', "Veuillez sélectionner le niveau."); return; }
+    if (!annee) { showAuthError('err-calc-add', "Veuillez sélectionner l'année."); return; }
+    if (!filiere) { showAuthError('err-calc-add', "Veuillez saisir la filière."); return; }
+
+    etudiants.push({ id: uid(), nom, matricule, sexe, niveau, annee, filiere, anneeScolaire, promotion, periode, note, createdAt: Date.now() });
+    saveEtudiants();
+    updateStats();
+    refreshFilterOptions();
+    renderCurrentSection();
+    closeCalcAddModal();
+    showToast(`✅ ${nom} ajouté à la liste (note: ${note.toFixed(2)}).`, 'success');
+  }
+
+  function handleAddFromCalc() {
+    const nom = normalizeName(document.getElementById('calc-student-name').value);
+    if (!nom) { showToast("Saisissez d'abord le nom de l'étudiant dans le calcul.", 'error'); return; }
+    const note = getCalcGeneralNote();
+    confirmAction({
+      title: 'Ajouter à la liste',
+      message: `Voulez-vous ajouter "${nom}" à la liste avec la note générale ${note.toFixed(2)} / 20 ?`,
+      confirmLabel: 'Oui, continuer',
+      onConfirm: () => openCalcAddModal()
+    });
+  }
+
   // ── ÉVÉNEMENTS ───────────────────────────────────────────────────────────
   document.addEventListener('DOMContentLoaded', async () => {
     // Auth
@@ -2530,8 +2678,14 @@
     document.getElementById('fil-resultat').addEventListener('change', renderListe);
 
     // Calcul des notes
+    document.getElementById('calc-periode-type').addEventListener('change', refreshCalcPeriodes);
     document.getElementById('btn-add-matiere').addEventListener('click', () => addCalcRow(''));
     document.getElementById('btn-reset-calc').addEventListener('click', resetCalc);
+    document.getElementById('btn-add-from-calc').addEventListener('click', handleAddFromCalc);
+    document.getElementById('calc-add-cancel').addEventListener('click', closeCalcAddModal);
+    document.getElementById('calc-add-confirm').addEventListener('click', submitCalcAdd);
+    document.getElementById('calc-add-overlay').addEventListener('click', (e) => { if (e.target.id === 'calc-add-overlay') closeCalcAddModal(); });
+    document.getElementById('calc-add-niveau').addEventListener('change', () => refreshCalcAddAnnees(''));
     document.getElementById('calc-filiere').addEventListener('change', () => {
       const v = document.getElementById('calc-filiere').value;
       if (v === '__AUTRE__') {
@@ -2609,6 +2763,7 @@
       if (e.key === 'Escape') {
         closeModal();
         closeImportModal();
+        closeCalcAddModal();
         if (window.appSettings && window.appSettings.setupDone) closeSetupModal();
       }
     });
@@ -2629,6 +2784,7 @@
     updateStats();
     renderListe();
     refreshCalcFilieres();
+    refreshCalcPeriodes();
     resetCalc();
 
     const ok = await restoreSession();
