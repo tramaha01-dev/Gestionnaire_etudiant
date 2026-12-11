@@ -339,6 +339,7 @@
       #print-watermark-layer { display: flex !important; position: fixed; inset: 0; z-index: 0; opacity: var(--print-watermark-opacity, 0.1); }
       #print-sheet, .table-wrap, .print-summary { position: relative; z-index: 1; }
       .actions-col, .actions-cell { display: none !important; }
+      body.hide-print-numbering .col-num { display: none !important; }
       .print-summary { display: block !important; margin-top: 14px; font-size: 12px; color: var(--print-text, #222); font-family: var(--print-font, Inter, Arial, sans-serif); }
       .print-summary p { margin: 3px 0; }
     }
@@ -461,7 +462,6 @@
   </div>
   <div class="header-actions">
     <span class="user-pill" id="current-user-pill">👤 <strong id="current-user-name"></strong></span>
-    <button class="btn btn-secondary btn-sm" id="btn-setup" title="Paramètres de l'établissement">⚙️ Paramètres</button>
     <button class="btn btn-secondary btn-sm" id="btn-import" title="Importer un fichier CSV">⬆ Importer CSV</button>
     <button class="btn btn-secondary btn-sm" id="btn-export" title="Exporter la liste en CSV">⬇ Exporter CSV</button>
     <button class="btn btn-secondary btn-sm" id="btn-print" title="Imprimer ou exporter en PDF">🖨 Imprimer / PDF</button>
@@ -488,8 +488,11 @@
     <button class="menu-btn" data-section="meilleur">
       <span class="icon">🏆</span> Meilleure note
     </button>
+    <button class="menu-btn" data-section="calcul" id="menu-calcul">
+      <span class="icon">🧮</span> Calcul des notes
+    </button>
     <button class="menu-btn" data-section="profil" id="menu-profil">
-      <span class="icon">👤</span> Profil
+      <span class="icon">⚙️</span> Profil / Paramètres
     </button>
     <button class="menu-btn admin-only" data-section="admin" id="menu-admin">
       <span class="icon">🛡️</span> Administration
@@ -703,6 +706,50 @@
       <div id="meilleur-container"></div>
     </div>
 
+    <!-- SECTION CALCUL NOTES -->
+    <div class="section" id="sec-calcul">
+      <div class="panel-title">Calcul des notes</div>
+      <div class="panel-sub">Calculez la note de chaque matière et la note générale. Formule : Note matière = ((2 × Examen) + Classe) / 3. Note générale = Σ(Coef × Note matière) / Σ(Coef).</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Filière</label>
+          <select id="calc-filiere"></select>
+        </div>
+        <div class="form-group">
+          <label>Nom de l'étudiant (optionnel)</label>
+          <input type="text" id="calc-student-name" placeholder="Ex : Moussa KANTE" />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table style="min-width:760px;">
+          <thead>
+            <tr>
+              <th>Matière</th>
+              <th>Note de classe</th>
+              <th>Note d'examen</th>
+              <th>Coefficient</th>
+              <th>Note matière</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="calc-body"></tbody>
+        </table>
+      </div>
+
+      <div class="form-actions" style="margin-top:14px;">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-add-matiere">+ Ajouter une matière</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-calc">Réinitialiser</button>
+      </div>
+
+      <div class="result-card" style="margin-top:18px;">
+        <div class="big-label">Note générale</div>
+        <div class="big-num" id="calc-general">0.00</div>
+        <div class="big-label" id="calc-details">Somme des coefficients : 0</div>
+      </div>
+    </div>
+
     <!-- SECTION PROFIL -->
     <div class="section" id="sec-profil">
       <div class="panel-title">Profil / Paramètres</div>
@@ -816,6 +863,16 @@
         </div>
       </div>
 
+      <div class="form-row">
+        <div class="form-group">
+          <label>Numérotation (#) sur la liste imprimée</label>
+          <select id="print-show-numbering">
+            <option value="yes">Afficher</option>
+            <option value="no">Masquer</option>
+          </select>
+        </div>
+      </div>
+
       <div class="form-actions">
         <button type="button" class="btn btn-primary" id="btn-save-profile">Enregistrer les paramètres</button>
       </div>
@@ -914,7 +971,7 @@
     return SETTINGS_PREFIX + id;
   }
   function defaultPrintSettings() {
-    return { paperColor:'#ffffff', font:"Inter, Arial, sans-serif", theme:'classic', border:'none', watermark:'', watermarkOpacity:'0.1' };
+    return { paperColor:'#ffffff', font:"Inter, Arial, sans-serif", theme:'classic', border:'none', watermark:'', watermarkOpacity:'0.1', showNumbering:'yes' };
   }
   function loadAppSettings() {
     try {
@@ -934,7 +991,8 @@
           theme: typeof p.theme === 'string' ? p.theme : 'classic',
           border: typeof p.border === 'string' ? p.border : 'none',
           watermark: normalizeText(p.watermark || ''),
-          watermarkOpacity: typeof p.watermarkOpacity === 'string' ? p.watermarkOpacity : '0.1'
+          watermarkOpacity: typeof p.watermarkOpacity === 'string' ? p.watermarkOpacity : '0.1',
+          showNumbering: p.showNumbering === 'no' ? 'no' : 'yes'
         }
       };
     } catch { return { etablissement: 'CFP-STAT', filieres: [], anneeScolaireDefaut: '', setupDone: false, logo: '', print: defaultPrintSettings() }; }
@@ -968,6 +1026,7 @@
     root.style.setProperty('--print-accent', t.accent);
     root.style.setProperty('--print-line', t.line);
     root.style.setProperty('--print-watermark-opacity', p.watermarkOpacity || '0.1');
+    document.body.classList.toggle('hide-print-numbering', p.showNumbering === 'no');
 
     const sheet = document.getElementById('print-sheet');
     if (sheet) {
@@ -1009,6 +1068,7 @@
     if (logoPrev && logoPh) { logoPrev.src = logo; logoPrev.style.display = logo ? 'block' : 'none'; logoPh.style.display = logo ? 'none' : 'flex'; }
 
     applyPrintSettings();
+    if (document.getElementById('calc-filiere')) refreshCalcFilieres();
   }
   function openSetupModal(force) {
     const s = window.appSettings;
@@ -1073,6 +1133,7 @@
     document.getElementById('print-border').value = p.border || 'none';
     document.getElementById('print-watermark').value = p.watermark || '';
     document.getElementById('print-watermark-opacity').value = p.watermarkOpacity || '0.1';
+    document.getElementById('print-show-numbering').value = p.showNumbering || 'yes';
     applyAppSettings();
   }
 
@@ -1087,7 +1148,8 @@
       theme: document.getElementById('print-theme').value || 'classic',
       border: document.getElementById('print-border').value || 'none',
       watermark: normalizeText(document.getElementById('print-watermark').value),
-      watermarkOpacity: document.getElementById('print-watermark-opacity').value || '0.1'
+      watermarkOpacity: document.getElementById('print-watermark-opacity').value || '0.1',
+      showNumbering: document.getElementById('print-show-numbering').value || 'yes'
     };
     window.appSettings = { ...window.appSettings, etablissement: etab, anneeScolaireDefaut, filieres, print, setupDone: true };
     saveAppSettings();
@@ -1847,9 +1909,9 @@
       const sexe = e.sexe === 'M' ? 'M' : e.sexe === 'F' ? 'F' : '—';
       rowsHtml.push(`
         <tr>
-          <td>${index}</td>
-          <td><strong>${escapeHtml(e.nom)}</strong>${top}</td>
+          <td class="col-num">${index}</td>
           <td>${matricule}</td>
+          <td><strong>${escapeHtml(e.nom)}</strong>${top}</td>
           <td>${escapeHtml(sexe)}</td>
           <td>${niveauBadge(e.niveau)}</td>
           <td>${escapeHtml(e.annee ? (e.niveau ? e.niveau + ' ' + e.annee : 'Année ' + e.annee) : '—')}</td>
@@ -1889,9 +1951,9 @@
       <table>
         <thead>
           <tr>
-            <th>#</th>
-            <th>Nom</th>
+            <th class="col-num">#</th>
             <th>Matricule</th>
+            <th>Nom</th>
             <th>Sexe</th>
             <th>Niveau</th>
             <th>Classe</th>
@@ -2320,6 +2382,82 @@
     if (id === 'meilleur') renderMeilleur();
   }
 
+  // ── CALCUL DES NOTES ─────────────────────────────────────────────────────
+  function getCalcFilieres() {
+    const fromSettings = (window.appSettings && Array.isArray(window.appSettings.filieres)) ? window.appSettings.filieres.filter(Boolean) : [];
+    const fromStudents = Array.from(new Set(etudiants.map(e => normalizeText(e.filiere)).filter(Boolean)));
+    return Array.from(new Set([...fromSettings, ...fromStudents])).sort((a,b)=>a.localeCompare(b,'fr',{sensitivity:'base'}));
+  }
+
+  function refreshCalcFilieres() {
+    const sel = document.getElementById('calc-filiere');
+    if (!sel) return;
+    const current = sel.value;
+    const opts = getCalcFilieres();
+    sel.innerHTML = '<option value="">— Sélectionner une filière —</option>' + opts.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join('') + '<option value="__AUTRE__">Autre...</option>';
+    if (opts.includes(current) || current === '__AUTRE__') sel.value = current;
+  }
+
+  function calcRowTemplate(matiere='') {
+    return `
+      <tr>
+        <td><input type="text" class="calc-matiere" placeholder="Nom de la matière" value="${escapeHtml(matiere)}"></td>
+        <td><input type="number" class="calc-classe" min="0" max="20" step="0.01" placeholder="0-20"></td>
+        <td><input type="number" class="calc-examen" min="0" max="20" step="0.01" placeholder="0-20"></td>
+        <td><input type="number" class="calc-coef" min="0" step="0.5" value="1" placeholder="1"></td>
+        <td class="calc-note-matiere" style="font-weight:700;">0.00</td>
+        <td><button type="button" class="btn btn-danger btn-sm calc-remove">Supprimer</button></td>
+      </tr>`;
+  }
+
+  function addCalcRow(matiere='') {
+    const body = document.getElementById('calc-body');
+    body.insertAdjacentHTML('beforeend', calcRowTemplate(matiere));
+    recalcNotes();
+  }
+
+  function resetCalc() {
+    const body = document.getElementById('calc-body');
+    body.innerHTML = '';
+    const filiere = document.getElementById('calc-filiere').value;
+    const baseMatieres = getMatiereSuggestions(filiere);
+    if (baseMatieres.length) baseMatieres.forEach(m => addCalcRow(m));
+    else { addCalcRow(''); addCalcRow(''); addCalcRow(''); }
+    recalcNotes();
+  }
+
+  function getMatiereSuggestions(filiere) {
+    const map = {
+      'Informatique de gestion': ['Algorithmique','Programmation','Base de données','Réseaux','Comptabilité','Mathématiques'],
+      'Statistique': ['Statistique descriptive','Probabilités','Analyse','Informatique','Économie'],
+      'Comptabilité': ['Comptabilité générale','Comptabilité analytique','Fiscalité','Mathématiques financières','Informatique'],
+      'Gestion': ['Management','Comptabilité','Économie','Marketing','Droit'],
+      'Économie': ['Microéconomie','Macroéconomie','Statistique','Mathématiques','Comptabilité'],
+      'Mathématiques appliquées': ['Analyse','Algèbre','Probabilités','Informatique','Statistique'],
+      'Data Science': ['Machine Learning','Statistique','Python','Bases de données','Data Viz'],
+      'Statistique appliquée': ['Modélisation','Probabilités','Analyse de données','Informatique','Économétrie']
+    };
+    return map[filiere] || [];
+  }
+
+  function recalcNotes() {
+    const rows = Array.from(document.querySelectorAll('#calc-body tr'));
+    let sum = 0;
+    let coefSum = 0;
+    rows.forEach(row => {
+      const classe = Number(row.querySelector('.calc-classe').value);
+      const examen = Number(row.querySelector('.calc-examen').value);
+      const coef = Number(row.querySelector('.calc-coef').value);
+      const noteMatiere = ((2 * (Number.isFinite(examen) ? examen : 0)) + (Number.isFinite(classe) ? classe : 0)) / 3;
+      row.querySelector('.calc-note-matiere').textContent = noteMatiere.toFixed(2);
+      const c = Number.isFinite(coef) ? coef : 0;
+      if (c > 0) { sum += noteMatiere * c; coefSum += c; }
+    });
+    const general = coefSum > 0 ? (sum / coefSum) : 0;
+    document.getElementById('calc-general').textContent = general.toFixed(2);
+    document.getElementById('calc-details').textContent = `Somme des coefficients : ${coefSum.toFixed(2)} · Mention : ${mentionFor(general)}`;
+  }
+
   // ── ÉVÉNEMENTS ───────────────────────────────────────────────────────────
   document.addEventListener('DOMContentLoaded', async () => {
     // Auth
@@ -2391,6 +2529,28 @@
     document.getElementById('fil-promotion').addEventListener('change', renderListe);
     document.getElementById('fil-resultat').addEventListener('change', renderListe);
 
+    // Calcul des notes
+    document.getElementById('btn-add-matiere').addEventListener('click', () => addCalcRow(''));
+    document.getElementById('btn-reset-calc').addEventListener('click', resetCalc);
+    document.getElementById('calc-filiere').addEventListener('change', () => {
+      const v = document.getElementById('calc-filiere').value;
+      if (v === '__AUTRE__') {
+        const name = prompt('Nom de la filière :');
+        if (name) {
+          const sel = document.getElementById('calc-filiere');
+          const opt = document.createElement('option'); opt.value = name; opt.textContent = name; sel.insertBefore(opt, sel.lastElementChild); sel.value = name;
+        } else { sel.value = ''; }
+      }
+      resetCalc();
+    });
+    document.getElementById('calc-body').addEventListener('input', recalcNotes);
+    document.getElementById('calc-body').addEventListener('click', (e) => {
+      const btn = e.target.closest('.calc-remove');
+      if (!btn) return;
+      btn.closest('tr').remove();
+      recalcNotes();
+    });
+
     // Actions tableau (délégation)
     document.getElementById('table-container').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-action]');
@@ -2426,7 +2586,6 @@
     });
 
     // Header actions
-    document.getElementById('btn-setup').addEventListener('click', () => openSetupModal(false));
     document.getElementById('btn-export').addEventListener('click', exportCSV);
     document.getElementById('btn-import').addEventListener('click', openImportModal);
     document.getElementById('btn-print').addEventListener('click', printListe);
@@ -2469,6 +2628,8 @@
     refreshFilterOptions();
     updateStats();
     renderListe();
+    refreshCalcFilieres();
+    resetCalc();
 
     const ok = await restoreSession();
     if (!ok) {
