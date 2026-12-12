@@ -316,6 +316,7 @@
       letter-spacing: 4px;
     }
 
+    .avatar-photo, .student-photo { border-radius: 10px; }
     @media print {
       body { background: var(--print-paper, #fff) !important; color: var(--print-text, #111); display: block; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       header, .sidebar, .toolbar, .filters-row, .form-actions, .btn, .toast, .modal-overlay, .list-footer .no-print,
@@ -382,7 +383,88 @@
     .status-banned { background: rgba(239,68,68,0.15); color: var(--red); }
     .status-admin { background: rgba(79,110,247,0.15); color: #8aa2ff; }
     .muted { color: var(--muted); }
-  </style>
+  
+/* ===== THEME MODERNE (override) ===== */
+:root{
+  --font-head: 'Poppins', Inter, system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --bg: #0b1220;
+  --bg2:#111a2e;
+  --surface:#121c31;
+  --surface2:#18243d;
+  --line: rgba(255,255,255,0.08);
+  --text:#eaf0ff;
+  --muted:#9fb0d1;
+  --accent:#5b8cff;
+  --accent2:#7c5cff;
+  --green:#2dd4a3;
+  --red:#ff6b6b;
+  --yellow:#ffcc66;
+  --shadow: 0 10px 30px rgba(0,0,0,.25);
+}
+body[data-theme="light"]{
+  --bg:#f5f7fb;
+  --bg2:#eef3fb;
+  --surface:#ffffff;
+  --surface2:#f7f9fd;
+  --line: rgba(20,30,50,0.10);
+  --text:#182033;
+  --muted:#60708a;
+  --accent:#3f6fff;
+  --accent2:#6a5cff;
+  --shadow: 0 10px 24px rgba(25,35,60,.08);
+}
+body{font-family:var(--font-body); background:linear-gradient(180deg,var(--bg),#0a1020 140%); color:var(--text); transition:background .25s,color .25s;}
+body[data-theme="light"]{background:linear-gradient(180deg,#f7f9fd,#eef3fb 140%);}
+h1,h2,h3,.panel-title,.logo{font-family:var(--font-head);}
+.wrapper{gap:18px;}
+.sidebar,.panel,.section,.result-card,.modal,.auth-card,.mini-stat{box-shadow:var(--shadow);}
+.sidebar{background:rgba(18,28,49,.85); backdrop-filter: blur(8px); border:1px solid var(--line); border-radius:18px;}
+body[data-theme="light"] .sidebar{background:rgba(255,255,255,.9);}
+.menu-btn{border-radius:12px; transition:all .18s ease; border:1px solid transparent;}
+.menu-btn:hover{transform:translateY(-1px); background:rgba(255,255,255,.05);}
+.menu-btn.active{background:linear-gradient(135deg,rgba(91,140,255,.22),rgba(124,92,255,.18)); border-color:rgba(91,140,255,.35);}
+.main .section{border:1px solid var(--line); border-radius:18px; background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.01));}
+body[data-theme="light"] .main .section{background:#fff;}
+header{border-bottom:1px solid var(--line); background:rgba(10,16,32,.35); backdrop-filter: blur(8px);}
+body[data-theme="light"] header{background:rgba(255,255,255,.75);}
+.btn{border-radius:12px; transition:all .18s ease; font-weight:600;}
+.btn:hover{transform:translateY(-1px);}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2)); border:none; color:white;}
+.btn-secondary{background:rgba(255,255,255,.04); border:1px solid var(--line); color:var(--text);}
+body[data-theme="light"] .btn-secondary{background:#fff;}
+input,select,textarea{border-radius:12px !important; border:1px solid var(--line) !important; background:rgba(255,255,255,.03); color:var(--text); transition:border-color .15s, box-shadow .15s;}
+body[data-theme="light"] input,body[data-theme="light"] select,body[data-theme="light"] textarea{background:#fff;}
+input:focus,select:focus,textarea:focus{outline:none; border-color:rgba(91,140,255,.6) !important; box-shadow:0 0 0 3px rgba(91,140,255,.12);}
+.table-wrap{border-radius:14px; border:1px solid var(--line); overflow:auto;}
+table{width:100%; border-collapse:separate; border-spacing:0;}
+thead th{position:sticky; top:0; background:rgba(20,30,52,.95); backdrop-filter: blur(4px); z-index:1;}
+body[data-theme="light"] thead th{background:#f3f6fb;}
+tbody tr:hover{background:rgba(91,140,255,.06);}
+tbody tr:nth-child(even){background:rgba(255,255,255,.015);}
+body[data-theme="light"] tbody tr:nth-child(even){background:#fafbfd;}
+.badge{border-radius:999px; padding:5px 10px; font-weight:700;}
+.mini-stat,.result-card,.stat-card{border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,.02);}
+body[data-theme="light"] .mini-stat,body[data-theme="light"] .result-card,body[data-theme="light"] .stat-card{background:#fff;}
+.auth-card{border-radius:22px; border:1px solid var(--line); background:rgba(18,28,49,.92);}
+body[data-theme="light"] .auth-card{background:#fff;}
+.modal{border-radius:18px; border:1px solid var(--line);}
+.toast{border-radius:12px; box-shadow:var(--shadow);}
+#form-registre .form-group label, .form-group label{font-weight:600; color:var(--muted);}
+.panel-title{font-size:1.35rem; letter-spacing:.2px;}
+.panel-sub{color:var(--muted);}
+.user-pill{background:rgba(255,255,255,.05); border:1px solid var(--line); padding:8px 12px; border-radius:999px;}
+body[data-theme="light"] .user-pill{background:#fff;}
+.avatar-photo{box-shadow:0 4px 12px rgba(0,0,0,.15);}
+.empty-state{border:1px dashed var(--line); border-radius:16px; padding:24px; background:rgba(255,255,255,.01);}
+/* small helper for avatar initials */
+.avatar-initials{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:.8rem;}
+@media (max-width: 900px){ .wrapper{grid-template-columns:1fr;} .sidebar{position:static;} header{flex-wrap:wrap;gap:10px;} }
+
+</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -466,6 +548,7 @@
     <button class="btn btn-secondary btn-sm" id="btn-export" title="Exporter la liste en CSV">⬇ Exporter CSV</button>
     <button class="btn btn-secondary btn-sm" id="btn-print" title="Imprimer ou exporter en PDF">🖨 Imprimer / PDF</button>
     <button class="btn btn-danger btn-sm" id="btn-clear" title="Supprimer tous les étudiants">🗑 Tout effacer</button>
+    <button class="btn btn-secondary btn-sm" id="btn-theme" title="Changer le thème">🌙 Thème</button>
     <button class="btn btn-secondary btn-sm" id="btn-logout" title="Se déconnecter">🚪 Déconnexion</button>
   </div>
 </header>
@@ -476,11 +559,17 @@
   <aside class="sidebar">
     <div class="sidebar-title">Menu</div>
 
-    <button class="menu-btn active" data-section="ajouter">
-      <span class="icon">➕</span> Ajouter un étudiant
+    <button class="menu-btn active" data-section="registre">
+      <span class="icon">📋</span> Liste d'étudiant
     </button>
     <button class="menu-btn" data-section="liste">
-      <span class="icon">📋</span> Liste des étudiants
+      <span class="icon">🗂️</span> Donnée étudiant
+    </button>
+    <button class="menu-btn" data-section="fiche">
+      <span class="icon">👤</span> Fiche étudiant
+    </button>
+    <button class="menu-btn" data-section="bulletins">
+      <span class="icon">🧾</span> Bulletins
     </button>
     <button class="menu-btn" data-section="moyenne">
       <span class="icon">📊</span> Statistiques
@@ -503,7 +592,7 @@
       <div class="stat-row clickable" data-filter="all" role="button" tabindex="0" title="Voir tous les étudiants">
         <span class="label">Étudiants</span><span class="val" id="stat-count">0</span>
       </div>
-      <div class="stat-row clickable" data-filter="all" role="button" tabindex="0" title="Voir la liste des étudiants">
+      <div class="stat-row clickable" data-filter="all" role="button" tabindex="0" title="Voir les données des étudiants">
         <span class="label">Moyenne</span><span class="val" id="stat-avg">—</span>
       </div>
       <div class="stat-row clickable" data-filter="top" role="button" tabindex="0" title="Voir les étudiants avec la meilleure note">
@@ -525,117 +614,102 @@
   <main class="panel">
 
     <!-- SECTION 1 : Ajouter -->
-    <div class="section active" id="sec-ajouter">
-      <div class="panel-title" id="form-title">Ajouter un étudiant</div>
-      <div class="panel-sub" id="form-sub">Renseignez les informations de l'étudiant. Les données sont sauvegardées automatiquement dans le navigateur.</div>
+    <!-- SECTION REGISTRE : Liste d'étudiant -->
+    <div class="section active" id="sec-registre">
+      <div class="panel-title" id="reg-form-title">Liste d'étudiant</div>
+      <div class="panel-sub" id="reg-form-sub">Enregistrez les étudiants ici (sans doublon). Ces informations servent de base pour les notes.</div>
 
-      <form id="form-etudiant" novalidate>
+      <form id="form-registre" novalidate>
         <div class="form-row">
           <div class="form-group">
-            <label for="inp-nom">Nom et prénom</label>
-            <input type="text" id="inp-nom" placeholder="Ex : Moussa KANTE" autocomplete="off" maxlength="70" />
-            <div class="error-msg" id="err-nom"></div>
+            <label for="reg-matricule">Matricule</label>
+            <input type="text" id="reg-matricule" placeholder="Ex : MAT-2026-001" maxlength="30" />
+            <div class="error-msg" id="err-reg-matricule"></div>
           </div>
           <div class="form-group">
-            <label for="inp-matricule">Matricule <span class="label-optional">(optionnel)</span></label>
-            <input type="text" id="inp-matricule" placeholder="Ex : CFP-2026-001" autocomplete="off" maxlength="30" />
-            <div class="error-msg" id="err-matricule"></div>
+            <label for="reg-annee-scolaire">Année scolaire d'inscription</label>
+            <input type="text" id="reg-annee-scolaire" placeholder="Ex : 2025-2026" maxlength="20" />
+            <div class="error-msg" id="err-reg-annee-scolaire"></div>
           </div>
         </div>
 
-        <div class="form-row-3">
+        <div class="form-row">
           <div class="form-group">
-            <label for="inp-sexe">Sexe <span class="label-optional">(optionnel)</span></label>
-            <select id="inp-sexe">
-              <option value="">— Non précisé —</option>
-              <option value="M">Masculin</option>
-              <option value="F">Féminin</option>
-            </select>
+            <label for="reg-nom">Nom</label>
+            <input type="text" id="reg-nom" placeholder="Ex : DIALLO" maxlength="80" />
+            <div class="error-msg" id="err-reg-nom"></div>
           </div>
           <div class="form-group">
-            <label for="inp-niveau">Niveau / Classe</label>
-            <select id="inp-niveau">
+            <label for="reg-prenom">Prénom</label>
+            <input type="text" id="reg-prenom" placeholder="Ex : Mamadou" maxlength="80" />
+            <div class="error-msg" id="err-reg-prenom"></div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reg-niveau">Niveau</label>
+            <select id="reg-niveau">
               <option value="">— Sélectionner —</option>
               <option value="Licence">Licence</option>
               <option value="Master">Master</option>
               <option value="Doctorat">Doctorat</option>
             </select>
-            <div class="error-msg" id="err-niveau"></div>
+            <div class="error-msg" id="err-reg-niveau"></div>
           </div>
           <div class="form-group">
-            <label for="inp-annee">Année</label>
-            <select id="inp-annee">
+            <label for="reg-annee">Année</label>
+            <select id="reg-annee">
               <option value="">— Sélectionner un niveau —</option>
             </select>
-            <div class="error-msg" id="err-annee"></div>
+            <div class="error-msg" id="err-reg-annee"></div>
           </div>
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label for="inp-filiere">Filière</label>
-            <select id="inp-filiere">
+            <label for="reg-filiere">Filière</label>
+            <select id="reg-filiere">
               <option value="">— Sélectionner un niveau —</option>
             </select>
-            <div class="error-msg" id="err-filiere"></div>
+            <div class="error-msg" id="err-reg-filiere"></div>
           </div>
-          <div class="form-group" id="filiere-autre-wrap" style="display:none;">
-            <label for="inp-filiere-autre">Préciser la filière</label>
-            <input type="text" id="inp-filiere-autre" placeholder="Saisir la filière" maxlength="80" />
-            <div class="error-msg" id="err-filiere-autre"></div>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="inp-annee-scolaire">Année scolaire</label>
-            <input type="text" id="inp-annee-scolaire" placeholder="Ex : 2025-2026" maxlength="20" />
-            <div class="error-msg" id="err-annee-scolaire"></div>
-          </div>
-          <div class="form-group">
-            <label for="inp-promotion">Promotion</label>
-            <input type="text" id="inp-promotion" placeholder="Ex : Licence 1 - Promo A" maxlength="60" />
-            <div class="error-msg" id="err-promotion"></div>
+          <div class="form-group" id="reg-filiere-autre-wrap" style="display:none;">
+            <label for="reg-filiere-autre">Préciser la filière</label>
+            <input type="text" id="reg-filiere-autre" placeholder="Saisir la filière" maxlength="80" />
+            <div class="error-msg" id="err-reg-filiere-autre"></div>
           </div>
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label for="inp-periode-type">Type de période</label>
-            <select id="inp-periode-type">
-              <option value="">— Sélectionner —</option>
-              <option value="Semestre">Semestre</option>
-              <option value="Trimestre">Trimestre</option>
-            </select>
+            <label for="reg-photo">Photo de profil (optionnel)</label>
+            <input type="file" id="reg-photo" accept="image/*" />
+            <div class="hint" style="margin-top:6px;">La photo sera visible dans la fiche étudiant, mais <strong>pas</strong> dans les impressions/bulletins imprimés.</div>
           </div>
           <div class="form-group">
-            <label for="inp-periode-valeur">Période</label>
-            <select id="inp-periode-valeur">
-              <option value="">— Sélectionner le type d'abord —</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="inp-note">Note (0 – 20)</label>
-            <input type="number" id="inp-note" placeholder="Ex : 15" min="0" max="20" step="0.01" />
-            <div class="error-msg" id="err-note"></div>
-          </div>
-          <div class="form-group" style="display:flex; align-items:flex-end;">
-            <p class="hint" style="margin:0; padding-bottom:12px;">Les champs marqués « optionnel » peuvent être laissés vides.</p>
+            <label>Aperçu</label>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <img id="reg-photo-preview" class="student-photo avatar-photo" src="" alt="Photo" style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:none;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-reg-photo-clear">Retirer la photo</button>
+            </div>
           </div>
         </div>
 
         <div class="form-actions">
-          <button type="submit" class="btn btn-primary" id="btn-submit">Ajouter l'étudiant</button>
-          <button type="button" class="btn btn-secondary" id="btn-cancel-edit" style="display:none;">Annuler</button>
+          <button type="submit" class="btn btn-primary" id="btn-reg-submit">Ajouter l'étudiant</button>
+          <button type="button" class="btn btn-secondary" id="btn-reg-cancel" style="display:none;">Annuler</button>
         </div>
-        <p class="hint">Astuce : vous pouvez importer une liste existante via <strong>Importer CSV</strong>.</p>
+        <p class="hint">Les doublons ne sont pas autorisés dans cette liste.</p>
       </form>
-    </div>
 
-    <!-- SECTION 2 : Liste -->
+      <div style="margin-top:22px;">
+        <div class="panel-title" style="font-size:1rem;">Étudiants enregistrés</div>
+        <div class="panel-sub">Liste unique des étudiants (base d'inscription).</div>
+        <div class="table-wrap" id="registry-table-container"></div>
+        <div class="list-footer" id="registry-footer"></div>
+      </div>
+    </div>
     <div class="section" id="sec-liste">
       <div id="print-area">
         <div id="print-watermark-layer" style="display:none;"></div>
@@ -650,8 +724,8 @@
         </div>
       </div>
 
-      <div class="panel-title">Liste des étudiants</div>
-      <div class="panel-sub">Recherchez, filtrez par classe/filière, modifiez ou supprimez des étudiants. Utilisez « Imprimer / PDF » pour exporter la vue affichée.</div>
+      <div class="panel-title">Donnée étudiant</div>
+      <div class="panel-sub">Notes enregistrées (ajoutées depuis le calcul des notes). Un étudiant peut apparaître plusieurs fois (années/périodes différentes). Cliquez sur "Historique" pour voir ses notes par semestre et par année scolaire.</div>
 
       <div class="toolbar">
         <div class="search-wrap">
@@ -713,6 +787,46 @@
       <div class="table-wrap" id="table-container"></div>
       <div class="list-footer" id="list-footer"></div>
       <div class="print-summary" id="print-summary"></div>
+    </div>
+
+    <!-- SECTION FICHE ETUDIANT -->
+    <div class="section" id="sec-fiche">
+      <div class="panel-title">Fiche étudiant</div>
+      <div class="panel-sub">Recherchez un étudiant pour voir son profil et ses notes par période/année. La photo n'apparaît pas sur les impressions.</div>
+      <div class="filters-row">
+        <input type="text" id="fiche-search" placeholder="Rechercher (matricule, nom, prénom)..." style="min-width:260px;">
+        <select id="fiche-student"><option value="">— Sélectionner un étudiant —</option></select>
+      </div>
+      <div id="fiche-content" class="empty-state" style="margin-top:10px;"><p>Sélectionnez un étudiant pour afficher sa fiche.</p></div>
+    </div>
+
+    <!-- SECTION BULLETINS -->
+    <div class="section" id="sec-bulletins">
+      <div class="panel-title">Bulletins</div>
+      <div class="panel-sub">Générez un bulletin par semestre/trimestre, par année scolaire, par cycle, ou un bulletin général (tous cycles). La photo de profil n'est pas imprimée.</div>
+      <div class="filters-row">
+        <input type="text" id="bull-search" placeholder="Rechercher étudiant..." style="min-width:220px;">
+        <select id="bull-student"><option value="">— Sélectionner un étudiant —</option></select>
+      </div>
+      <div class="filters-row">
+        <select id="bull-type">
+          <option value="periode">Bulletin par semestre / trimestre</option>
+          <option value="annee">Bulletin par année scolaire</option>
+          <option value="cycle">Bulletin par cycle (Licence/Master/Doctorat)</option>
+          <option value="global">Bulletin général (tous cycles)</option>
+        </select>
+        <select id="bull-periode"><option value="">— Période —</option></select>
+        <select id="bull-annee"><option value="">— Année scolaire —</option></select>
+        <select id="bull-cycle">
+          <option value="">— Cycle —</option>
+          <option value="Licence">Licence</option>
+          <option value="Master">Master</option>
+          <option value="Doctorat">Doctorat</option>
+        </select>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-bull-generate">Générer</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-bull-print">Imprimer le bulletin</button>
+      </div>
+      <div id="bulletin-preview" style="margin-top:14px;"></div>
     </div>
 
     <!-- SECTION 3 : Moyenne / Stats -->
@@ -1387,13 +1501,15 @@
     document.getElementById('auth-screen').classList.add('hidden');
     document.getElementById('app-shell').style.display = 'block';
     if (currentUser.role !== 'admin' && getActiveSectionId() === 'admin') {
-      showSection('ajouter', document.querySelector('.menu-btn[data-section="ajouter"]'));
+      showSection('registre', document.querySelector('.menu-btn[data-section="registre"]'));
     }
     maybeShowSetup();
     await loadStudentsFromServer();
+    try { await loadRegistryFromServer(); } catch(e) { console.warn('Registry load failed', e); registryEtudiants = []; }
     refreshFilterOptions();
     updateStats();
     renderCurrentSection();
+    renderRegistry();
     if (currentUser.role === 'admin') await renderAdminUsers();
     return true;
   }
@@ -1493,6 +1609,9 @@
   const OLD_KEYS = ['cfp-stat-etudiants-v2'];
   let etudiants = [];
   let editingId = null;
+  let registryEtudiants = [];
+  let editingRegistryId = null;
+  let regPhotoData = '';
 
   // ── UTILITAIRES ──────────────────────────────────────────────────────────
   function uid() {
@@ -1589,6 +1708,54 @@
 
   function saveEtudiants() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(etudiants)); } catch {} }
 
+  function fileToDataUrlResized(file, maxW, maxH, quality) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('read'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('img'));
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          const ratio = Math.min(maxW / w, maxH / h, 1);
+          w = Math.round(w * ratio); h = Math.round(h * ratio);
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL('image/jpeg', quality));
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function sanitizeRegistry(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const nom = normalizeName(raw.nom);
+    if (!nom) return null;
+    return {
+      id: String(raw.id || uid()),
+      matricule: normalizeText(raw.matricule),
+      nom,
+      prenom: normalizeName(raw.prenom || ''),
+      anneeScolaireInscription: normalizeText(raw.anneeScolaireInscription || raw.anneeScolaire || raw.annee_scolaire_inscription || ''),
+      filiere: normalizeText(raw.filiere),
+      niveau: normalizeText(raw.niveau),
+      annee: normalizeText(raw.annee),
+      createdAt: Number(raw.createdAt) || Date.now()
+    };
+  }
+  async function loadRegistryFromServer() {
+    const data = await api('/api/registry', { method:'GET' });
+    const arr = Array.isArray(data.students) ? data.students : [];
+    registryEtudiants = arr.map(sanitizeRegistry).filter(Boolean);
+  }
+  async function apiCreateRegistry(payload) { const data = await api('/api/registry', { method:'POST', body: JSON.stringify(payload) }); return sanitizeRegistry(data.student); }
+  async function apiUpdateRegistry(id, payload) { const data = await api(`/api/registry/${encodeURIComponent(id)}`, { method:'PUT', body: JSON.stringify(payload) }); return sanitizeRegistry(data.student); }
+  async function apiDeleteRegistry(id) { await api(`/api/registry/${encodeURIComponent(id)}`, { method:'DELETE' }); }
+
   async function loadStudentsFromServer() {
     try {
       const data = await api('/api/students', { method: 'GET' });
@@ -1612,15 +1779,18 @@
   function showSection(id, btn) {
     if (id === 'admin' && (!currentUser || currentUser.role !== 'admin')) {
       showToast("Accès réservé à l'administrateur.", 'error');
-      id = 'ajouter';
-      btn = document.querySelector('.menu-btn[data-section="ajouter"]');
+      id = 'registre';
+      btn = document.querySelector('.menu-btn[data-section="registre"]');
     }
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
     document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
     const section = document.getElementById('sec-' + id);
     if (section) section.classList.add('active');
     if (btn) btn.classList.add('active');
+    if (id === 'registre') renderRegistry();
     if (id === 'liste') renderListe();
+    if (id === 'fiche') renderFiche();
+    if (id === 'bulletins') { refreshBulletinSelects(); generateBulletinPreview(); }
     if (id === 'moyenne') renderMoyenne();
     if (id === 'meilleur') renderMeilleur();
     if (id === 'profil') renderProfil();
@@ -1716,7 +1886,9 @@
   }
 
   function refreshAnneeOptions(selected) {
-    const niveau = document.getElementById('inp-niveau').value;
+    const niveauEl = document.getElementById('inp-niveau');
+    if (!niveauEl) return;
+    const niveau = niveauEl.value;
     const sel = document.getElementById('inp-annee');
     if (!niveau || !NIVEAUX[niveau]) {
       setSelectOptions(sel, [], '— Sélectionner un niveau —', '');
@@ -1727,7 +1899,9 @@
   }
 
   function refreshFiliereOptions(selected) {
-    const niveau = document.getElementById('inp-niveau').value;
+    const niveauEl = document.getElementById('inp-niveau');
+    if (!niveauEl) return;
+    const niveau = niveauEl.value;
     const sel = document.getElementById('inp-filiere');
     const custom = (window.appSettings && Array.isArray(window.appSettings.filieres) && window.appSettings.filieres.length) ? window.appSettings.filieres : null;
     if (!niveau || !NIVEAUX[niveau]) {
@@ -1782,150 +1956,221 @@
     }
   }
 
-  // ── VALIDATION ───────────────────────────────────────────────────────────
-  function clearErrors() {
-    ['inp-nom','inp-matricule','inp-niveau','inp-annee','inp-filiere','inp-filiere-autre','inp-note'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.classList.remove('error');
+  // ── REGISTRE (Liste d'étudiant) ──────────────────────────────────────────
+  function clearRegErrors() {
+    ['reg-nom','reg-prenom','reg-matricule','reg-niveau','reg-annee','reg-filiere','reg-filiere-autre','reg-annee-scolaire'].forEach(id => {
+      const el = document.getElementById(id); if (el) el.classList.remove('error');
     });
-    ['err-nom','err-matricule','err-niveau','err-annee','err-filiere','err-filiere-autre','err-note'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) { el.textContent = ''; el.classList.remove('show'); }
+    ['err-reg-nom','err-reg-prenom','err-reg-matricule','err-reg-niveau','err-reg-annee','err-reg-filiere','err-reg-filiere-autre','err-reg-annee-scolaire'].forEach(id => {
+      const el = document.getElementById(id); if (el) { el.textContent=''; el.classList.remove('show'); }
     });
   }
-  function showFieldError(inputId, errId, message) {
-    const input = document.getElementById(inputId);
-    if (input) input.classList.add('error');
-    const err = document.getElementById(errId);
-    if (err) { err.textContent = message; err.classList.add('show'); }
+  function showRegError(inputId, errId, msg) {
+    const input = document.getElementById(inputId); if (input) input.classList.add('error');
+    const err = document.getElementById(errId); if (err) { err.textContent = msg; err.classList.add('show'); }
   }
 
-  function validerNom(nom, ignoreId, niveau, annee, filiere, anneeScolaire, periode) {
-    const clean = normalizeName(nom);
-    if (!clean) return "Le nom ne peut pas être vide.";
-    if (clean.length < 2) return "Le nom doit contenir au moins 2 caractères.";
-    if (!/^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$/.test(clean)) return "Nom invalide. Utilisez uniquement des lettres, espaces, apostrophes ou tirets.";
-    const key = [normalizeKey(clean), normalizeKey(niveau), normalizeKey(annee), normalizeKey(filiere), normalizeKey(anneeScolaire), normalizeKey(periode)].join('|');
-    const exists = etudiants.some(e => e.id !== ignoreId && [normalizeKey(e.nom),normalizeKey(e.niveau),normalizeKey(e.annee),normalizeKey(e.filiere),normalizeKey(e.anneeScolaire),normalizeKey(e.periode)].join('|') === key);
-    if (exists) return "Cet étudiant est déjà enregistré pour cette même classe/filière, année scolaire et période.";
-    return null;
+  function refreshRegAnneeOptions(selected) {
+    const niveau = document.getElementById('reg-niveau').value;
+    const sel = document.getElementById('reg-annee');
+    if (!niveau || !NIVEAUX[niveau]) {
+      sel.innerHTML = '<option value="">— Sélectionner un niveau —</option>';
+      return;
+    }
+    sel.innerHTML = '<option value="">— Sélectionner —</option>' + NIVEAUX[niveau].annees.map(a => `<option value="${a}">${niveau} ${a}</option>`).join('');
+    if (selected) sel.value = selected;
   }
-  function validerMatricule(matricule, ignoreId, anneeScolaire, periode) {
-    const m = normalizeText(matricule);
-    if (!m) return null;
-    if (m.length < 3) return "Le matricule est trop court.";
-    const exists = etudiants.some(e => e.id !== ignoreId && normalizeKey(e.matricule) === normalizeKey(m) && normalizeKey(e.anneeScolaire||'') === normalizeKey(anneeScolaire||'') && normalizeKey(e.periode||'') === normalizeKey(periode||''));
-    if (exists) return "Ce matricule est déjà utilisé pour cette même année scolaire/période.";
-    return null;
+  function refreshRegFiliereOptions(selected) {
+    const niveau = document.getElementById('reg-niveau').value;
+    const sel = document.getElementById('reg-filiere');
+    const wrap = document.getElementById('reg-filiere-autre-wrap');
+    const autre = document.getElementById('reg-filiere-autre');
+    if (!niveau || !NIVEAUX[niveau]) {
+      sel.innerHTML = '<option value="">— Sélectionner un niveau —</option>';
+      if (wrap) wrap.style.display = 'none';
+      return;
+    }
+    const opts = NIVEAUX[niveau].filieres;
+    sel.innerHTML = '<option value="">— Sélectionner —</option>' + opts.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join('') + '<option value="__AUTRE__">Autre...</option>';
+    if (selected && opts.includes(selected)) { sel.value = selected; if (wrap) wrap.style.display='none'; }
+    else if (selected) { sel.value='__AUTRE__'; if (wrap) wrap.style.display='block'; if (autre) autre.value = selected; }
+    else { if (wrap) wrap.style.display='none'; if (autre) autre.value=''; }
   }
-  function validerNote(val) {
-    if (val === '' || val === null || val === undefined) return "La note ne peut pas être vide.";
-    const n = Number(val);
-    if (!Number.isFinite(n)) return "Note invalide. Entrez un nombre.";
-    if (n < 0 || n > 20) return "La note doit être comprise entre 0 et 20.";
-    return null;
+  function getRegFiliereValue() {
+    const sel = document.getElementById('reg-filiere');
+    if (!sel) return '';
+    if (sel.value === '__AUTRE__') return normalizeText(document.getElementById('reg-filiere-autre').value);
+    return normalizeText(sel.value);
+  }
+  function toggleRegFiliereAutre() {
+    const sel = document.getElementById('reg-filiere');
+    const wrap = document.getElementById('reg-filiere-autre-wrap');
+    if (!sel || !wrap) return;
+    wrap.style.display = sel.value === '__AUTRE__' ? 'block' : 'none';
+    if (sel.value !== '__AUTRE__') document.getElementById('reg-filiere-autre').value = '';
   }
 
-  // ── AJOUT / MODIF ────────────────────────────────────────────────────────
-  function resetForm() {
-    editingId = null;
-    document.getElementById('form-etudiant').reset();
-    clearErrors();
-    refreshAnneeOptions('');
-    refreshFiliereOptions('');
+  function setRegPhotoPreview(dataUrl) {
+    regPhotoData = dataUrl || '';
+    const img = document.getElementById('reg-photo-preview');
+    if (!img) return;
+    if (regPhotoData) { img.src = regPhotoData; img.style.display = 'block'; }
+    else { img.removeAttribute('src'); img.style.display = 'none'; }
+    const inp = document.getElementById('reg-photo'); if (inp) inp.value = '';
+  }
+  function resetRegistryForm() {
+    editingRegistryId = null;
+    const form = document.getElementById('form-registre');
+    if (form) form.reset();
+    clearRegErrors();
+    refreshRegAnneeOptions('');
+    refreshRegFiliereOptions('');
     const defAnnee = (window.appSettings && window.appSettings.anneeScolaireDefaut) ? window.appSettings.anneeScolaireDefaut : '';
-    const anneeEl = document.getElementById('inp-annee-scolaire');
+    const anneeEl = document.getElementById('reg-annee-scolaire');
     if (anneeEl) anneeEl.value = defAnnee;
-    const pt = document.getElementById('inp-periode-type'); if (pt) { pt.value=''; refreshPeriodeOptions('inp-periode-type','inp-periode-valeur',''); }
-    document.getElementById('form-title').textContent = 'Ajouter un étudiant';
-    document.getElementById('form-sub').textContent = "Renseignez les informations de l'étudiant. Les données sont sauvegardées automatiquement dans le navigateur.";
-    document.getElementById('btn-submit').textContent = "Ajouter l'étudiant";
-    document.getElementById('btn-cancel-edit').style.display = 'none';
+    setRegPhotoPreview('');
+    document.getElementById('reg-form-title').textContent = "Liste d'étudiant";
+    document.getElementById('reg-form-sub').textContent = "Enregistrez les étudiants ici (sans doublon). Ces informations servent de base pour les notes.";
+    document.getElementById('btn-reg-submit').textContent = "Ajouter l'étudiant";
+    document.getElementById('btn-reg-cancel').style.display = 'none';
   }
 
-  function startEdit(id) {
-    const etu = etudiants.find(e => e.id === id);
+  function startEditRegistry(id) {
+    const etu = registryEtudiants.find(e => e.id === id);
     if (!etu) { showToast("Étudiant introuvable.", 'error'); return; }
-    editingId = id;
-    document.getElementById('inp-nom').value = etu.nom;
-    document.getElementById('inp-matricule').value = etu.matricule || '';
-    document.getElementById('inp-sexe').value = etu.sexe || '';
-    document.getElementById('inp-niveau').value = ['Licence','Master','Doctorat'].includes(etu.niveau) ? etu.niveau : '';
-    refreshAnneeOptions(etu.annee || '');
-    if (etu.annee && document.getElementById('inp-annee').value !== etu.annee) {
-      const selA = document.getElementById('inp-annee');
+    editingRegistryId = id;
+    document.getElementById('reg-matricule').value = etu.matricule || '';
+    document.getElementById('reg-nom').value = etu.nom || '';
+    document.getElementById('reg-prenom').value = etu.prenom || '';
+    document.getElementById('reg-annee-scolaire').value = etu.anneeScolaireInscription || '';
+    document.getElementById('reg-niveau').value = ['Licence','Master','Doctorat'].includes(etu.niveau) ? etu.niveau : '';
+    refreshRegAnneeOptions(etu.annee || '');
+    if (etu.annee && document.getElementById('reg-annee').value !== etu.annee) {
+      const selA = document.getElementById('reg-annee');
       const o = document.createElement('option'); o.value = etu.annee; o.textContent = `${etu.niveau || 'Année'} ${etu.annee}`; selA.appendChild(o); selA.value = etu.annee;
     }
-    setFiliereValue(etu.niveau, etu.filiere || '');
-    document.getElementById('inp-annee-scolaire').value = etu.anneeScolaire || '';
-    document.getElementById('inp-promotion').value = etu.promotion || '';
-    setPeriodeValue('inp-periode-type','inp-periode-valeur', etu.periode || '');
-    document.getElementById('inp-note').value = String(etu.note);
-    clearErrors();
-    document.getElementById('form-title').textContent = "Modifier un étudiant";
-    document.getElementById('form-sub').textContent = `Vous modifiez la fiche de « ${etu.nom} ». Validez pour enregistrer les changements.`;
-    document.getElementById('btn-submit').textContent = "Enregistrer les modifications";
-    document.getElementById('btn-cancel-edit').style.display = 'inline-flex';
-    showSection('ajouter', document.querySelector('.menu-btn[data-section="ajouter"]'));
-    document.getElementById('inp-nom').focus();
+    refreshRegFiliereOptions(etu.filiere || '');
+    setRegPhotoPreview(etu.photo || '');
+    clearRegErrors();
+    document.getElementById('reg-form-title').textContent = "Modifier un étudiant (liste)";
+    document.getElementById('reg-form-sub').textContent = `Vous modifiez la fiche de « ${etu.nom} ${etu.prenom || ''} ».`;
+    document.getElementById('btn-reg-submit').textContent = "Enregistrer les modifications";
+    document.getElementById('btn-reg-cancel').style.display = 'inline-flex';
+    showSection('registre', document.querySelector('.menu-btn[data-section="registre"]'));
+    document.getElementById('reg-nom').focus();
   }
 
-  async function handleSubmit(event) {
+  async function handleRegistrySubmit(event) {
     event.preventDefault();
-    clearErrors();
-
-    const nom = normalizeName(document.getElementById('inp-nom').value);
-    const matricule = normalizeText(document.getElementById('inp-matricule').value);
-    const sexe = document.getElementById('inp-sexe').value;
-    const niveau = document.getElementById('inp-niveau').value;
-    const annee = document.getElementById('inp-annee').value;
-    const filiere = getFiliereValue();
-    const anneeScolaire = normalizeText(document.getElementById('inp-annee-scolaire').value);
-    const promotion = normalizeText(document.getElementById('inp-promotion').value);
-    const periode = getPeriodeValue('inp-periode-type','inp-periode-valeur');
-    const noteRaw = document.getElementById('inp-note').value.trim();
+    clearRegErrors();
+    const matricule = normalizeText(document.getElementById('reg-matricule').value);
+    const nom = normalizeName(document.getElementById('reg-nom').value);
+    const prenom = normalizeName(document.getElementById('reg-prenom').value);
+    const anneeScolaireInscription = normalizeText(document.getElementById('reg-annee-scolaire').value);
+    const niveau = document.getElementById('reg-niveau').value;
+    const annee = document.getElementById('reg-annee').value;
+    const filiere = getRegFiliereValue();
 
     let ok = true;
-    const eNom = validerNom(nom, editingId, niveau, annee, filiere, anneeScolaire, periode);
-    if (eNom) { showFieldError('inp-nom', 'err-nom', eNom); ok = false; }
-    const eMat = validerMatricule(matricule, editingId, anneeScolaire, periode);
-    if (eMat) { showFieldError('inp-matricule', 'err-matricule', eMat); ok = false; }
-    if (!niveau) { showFieldError('inp-niveau', 'err-niveau', "Veuillez sélectionner un niveau."); ok = false; }
-    if (!annee) { showFieldError('inp-annee', 'err-annee', "Veuillez sélectionner l'année."); ok = false; }
+    if (!nom) { showRegError('reg-nom','err-reg-nom','Le nom est requis.'); ok=false; }
+    else if (!/^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$/.test(nom)) { showRegError('reg-nom','err-reg-nom','Nom invalide.'); ok=false; }
+    if (prenom && !/^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$/.test(prenom)) { showRegError('reg-prenom','err-reg-prenom','Prénom invalide.'); ok=false; }
+    if (!niveau) { showRegError('reg-niveau','err-reg-niveau','Veuillez sélectionner le niveau.'); ok=false; }
+    if (!annee) { showRegError('reg-annee','err-reg-annee',"Veuillez sélectionner l'année."); ok=false; }
     if (!filiere) {
-      if (document.getElementById('inp-filiere').value === '__AUTRE__') showFieldError('inp-filiere-autre', 'err-filiere-autre', "Veuillez préciser la filière.");
-      else showFieldError('inp-filiere', 'err-filiere', "Veuillez sélectionner une filière.");
-      ok = false;
+      if (document.getElementById('reg-filiere').value === '__AUTRE__') showRegError('reg-filiere-autre','err-reg-filiere-autre','Veuillez préciser la filière.');
+      else showRegError('reg-filiere','err-reg-filiere','Veuillez sélectionner une filière.');
+      ok=false;
     }
-    const eNote = validerNote(noteRaw);
-    if (eNote) { showFieldError('inp-note', 'err-note', eNote); ok = false; }
+    if (matricule && matricule.length < 3) { showRegError('reg-matricule','err-reg-matricule','Matricule trop court.'); ok=false; }
     if (!ok) return;
 
-    const note = clampNote(Number(noteRaw));
-    const payload = { nom, matricule, sexe, niveau, annee, filiere, anneeScolaire, promotion, periode, note };
+    // duplicate check client-side (server also checks)
+    const dup = registryEtudiants.find(e => e.id !== editingRegistryId && (
+      (matricule && normalizeKey(e.matricule) && normalizeKey(e.matricule) === normalizeKey(matricule)) ||
+      (normalizeKey(e.nom) === normalizeKey(nom) && normalizeKey(e.prenom||'') === normalizeKey(prenom||'') && normalizeKey(e.niveau)===normalizeKey(niveau) && normalizeKey(e.annee)===normalizeKey(annee) && normalizeKey(e.filiere)===normalizeKey(filiere))
+    ));
+    if (dup) { showToast('Cet étudiant existe déjà dans la liste (doublon).', 'error'); return; }
+
+    const payload = { matricule, nom, prenom, anneeScolaireInscription, filiere, niveau, annee, photo: regPhotoData || '' };
     try {
-      if (editingId) {
-        const existing = etudiants.find(e => e.id === editingId);
-        if (existing && Array.isArray(existing.details) && existing.details.length) payload.details = existing.details;
-        const saved = await apiUpdateStudent(editingId, payload);
-        const idx = etudiants.findIndex(e => e.id === editingId);
-        if (idx >= 0) etudiants[idx] = saved; else etudiants.unshift(saved);
-        showToast(`✅ ${nom} a été modifié avec succès.`, 'success');
+      if (editingRegistryId) {
+        const saved = await apiUpdateRegistry(editingRegistryId, payload);
+        const idx = registryEtudiants.findIndex(e => e.id === editingRegistryId);
+        if (idx >= 0) registryEtudiants[idx] = saved; else registryEtudiants.unshift(saved);
+        showToast(`✅ ${nom} ${prenom} modifié.`, 'success');
       } else {
-        const saved = await apiCreateStudent(payload);
-        etudiants.unshift(saved);
-        showToast(`✅ ${nom} ajouté avec succès.`, 'success');
+        const saved = await apiCreateRegistry(payload);
+        registryEtudiants.unshift(saved);
+        showToast(`✅ ${nom} ${prenom} ajouté à la liste.`, 'success');
       }
-      saveEtudiants();
-      updateStats();
-      resetForm();
-      document.getElementById('inp-nom').focus();
-      renderCurrentSection();
-      refreshFilterOptions();
+      resetRegistryForm();
+      renderRegistry();
     } catch (err) {
-      showToast(err.message || 'Erreur lors de l’enregistrement.', 'error');
+      showToast(err.message || "Erreur lors de l'enregistrement.", 'error');
     }
   }
+
+  async function deleteRegistry(id) {
+    const etu = registryEtudiants.find(e => e.id === id);
+    if (!etu) return;
+    confirmAction({
+      title: "Supprimer l'étudiant",
+      message: `Supprimer "${etu.nom} ${etu.prenom || ''}" de la liste des étudiants ?`,
+      confirmLabel: 'Supprimer',
+      onConfirm: async () => {
+        try {
+          await apiDeleteRegistry(id);
+          registryEtudiants = registryEtudiants.filter(e => e.id !== id);
+          renderRegistry();
+          showToast('Étudiant supprimé.', 'success');
+        } catch (err) { showToast(err.message || 'Erreur suppression.', 'error'); }
+      }
+    });
+  }
+
+  function renderRegistry() {
+    const container = document.getElementById('registry-table-container');
+    const footer = document.getElementById('registry-footer');
+    if (!container) return;
+    if (!registryEtudiants.length) {
+      container.innerHTML = `<div class="empty-state"><div class="icon">📋</div><p>Aucun étudiant enregistré dans la liste.</p></div>`;
+      if (footer) footer.innerHTML = '';
+      return;
+    }
+    const rows = [...registryEtudiants].sort((a,b)=> (a.nom||'').localeCompare(b.nom||'','fr',{sensitivity:'base'}) || (a.prenom||'').localeCompare(b.prenom||'','fr',{sensitivity:'base'}));
+    container.innerHTML = `
+      <table style="min-width:760px;">
+        <thead><tr>
+          <th class="photo-col">Photo</th><th>#</th><th>Matricule</th><th>Nom</th><th>Prénom</th><th>Année scolaire d'inscription</th><th>Filière</th><th>Niveau</th><th>Année</th><th class="actions-col">Actions</th>
+        </tr></thead>
+        <tbody>
+          ${rows.map((e,i)=>`
+            <tr>
+              <td class="photo-col">${e.photo ? `<img src="${e.photo}" alt="photo" class="avatar-photo student-photo" style="width:36px;height:36px;object-fit:cover;border-radius:8px;border:1px solid var(--line);">` : `<div class="avatar-initials student-photo" title="Sans photo">${escapeHtml(((e.prenom||e.nom||'?')[0]||'?') + ((e.nom||'')[0]||'')).toUpperCase()}</div>`}</td>
+              <td class="row-num">${i+1}</td>
+              <td>${e.matricule ? escapeHtml(e.matricule) : '<span style="color:var(--muted)">—</span>'}</td>
+              <td class="student-name">${escapeHtml(e.nom)}</td>
+              <td>${e.prenom ? escapeHtml(e.prenom) : '<span style="color:var(--muted)">—</span>'}</td>
+              <td>${e.anneeScolaireInscription ? escapeHtml(e.anneeScolaireInscription) : '<span style="color:var(--muted)">—</span>'}</td>
+              <td>${e.filiere ? escapeHtml(e.filiere) : '<span style="color:var(--muted)">—</span>'}</td>
+              <td>${niveauBadge(e.niveau)}</td>
+              <td>${escapeHtml(e.annee ? ((e.niveau||'') + ' ' + e.annee).trim() : '—')}</td>
+              <td class="actions-col"><div class="actions-cell">
+                <button type="button" class="btn btn-secondary btn-sm" data-reg-action="edit" data-id="${escapeHtml(e.id)}">Modifier</button>
+                <button type="button" class="btn btn-danger btn-sm" data-reg-action="delete" data-id="${escapeHtml(e.id)}">Supprimer</button>
+              </div></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>`;
+    if (footer) footer.innerHTML = `<span>${rows.length} étudiant${rows.length>1?'s':''} enregistré${rows.length>1?'s':''}</span><span>Doublons : non autorisés</span>`;
+  }
+
+  // ── Compat (anciens appels) ──────────────────────────────────────────────
+  function clearErrors() { clearRegErrors(); }
+  function resetForm() { resetRegistryForm(); }
+  function startEdit(id) { /* grade records edited via history/calcul; no-op */ }
+  async function handleSubmit(e) { return handleRegistrySubmit(e); }
 
   // ── FILTRES LISTE ────────────────────────────────────────────────────────
   function refreshFilterOptions() {
@@ -2042,7 +2287,7 @@
     return '';
   }
 
-  // ── LISTE ────────────────────────────────────────────────────────────────
+  // ── DONNÉE ÉTUDIANT (notes) ──────────────────────────────────────────────
   function renderListe() {
     const container = document.getElementById('table-container');
     const footer = document.getElementById('list-footer');
@@ -2051,86 +2296,84 @@
     if (all.length === 0) {
       container.innerHTML = `
         <div class="empty-state">
-          <div class="icon">📭</div>
-          <p>Aucun étudiant enregistré pour le moment.<br>Ajoutez un étudiant ou importez un fichier CSV.</p>
+          <div class="icon">🗂️</div>
+          <p>Aucune donnée de note enregistrée pour le moment.<br>Ajoutez des notes depuis l'onglet <strong>Calcul des notes</strong>.</p>
         </div>`;
       footer.innerHTML = '';
       updatePrintMeta(0, 0);
       return;
     }
 
-    const list = getFilteredSortedEtudiants();
-    const groupMode = document.getElementById('sel-group').value;
-    const maxNote = Math.max(...all.map(e => e.note));
+    const list = getFilteredSortedEtudiants(); // filtered records
 
     if (list.length === 0) {
       container.innerHTML = `
         <div class="empty-state">
-          <div class="icon">🔍</div>
+          <div class="icon">🔎</div>
           <p>Aucun résultat pour ces filtres.</p>
         </div>`;
-      footer.innerHTML = `<span>0 résultat sur ${all.length} étudiant${all.length > 1 ? 's' : ''}</span>`;
+      footer.innerHTML = `<span>0 résultat sur ${all.length} enregistrement${all.length > 1 ? 's' : ''}</span>`;
       updatePrintMeta(0, all.length);
       return;
     }
 
-    // rang (ex aequo) sur la liste affichée
-    const sortedByNote = [...list].sort((a,b)=>b.note-a.note);
-    let rank = 0; let last = null;
-    const rankMap = new Map();
-    sortedByNote.forEach((e,i)=>{ if(last===null || e.note!==last){ rank = i+1; last=e.note; } rankMap.set(e.id, rank); });
-    list.forEach(e => e.__rang = rankMap.get(e.id) || '-');
+    // Grouper par étudiant (une seule ligne par étudiant)
+    const groups = new Map();
+    list.forEach(e => {
+      const key = studentPersonKey(e);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(e);
+    });
 
-    const rowsHtml = [];
-    let index = 0;
+    const persons = Array.from(groups.values()).map(records => {
+      records.sort((a,b)=> (normalizeText(a.anneeScolaire).localeCompare(normalizeText(b.anneeScolaire),'fr',{numeric:true,sensitivity:'base'}) || normalizeText(a.periode).localeCompare(normalizeText(b.periode),'fr',{numeric:true,sensitivity:'base'}) || (a.createdAt||0)-(b.createdAt||0)));
+      const latest = records[records.length - 1];
+      const avg = records.reduce((s,r)=>s+Number(r.note||0),0)/records.length;
+      const years = Array.from(new Set(records.map(r=>normalizeText(r.anneeScolaire)).filter(Boolean)));
+      const periodes = Array.from(new Set(records.map(r=>normalizeText(r.periode)).filter(Boolean)));
+      return { key: studentPersonKey(latest), latest, records, avg, years, periodes };
+    });
 
-    function renderRow(e) {
-      index += 1;
-      const top = e.note === maxNote ? ' <span title="Meilleure note">🏆</span>' : '';
+    // tri d'affichage
+    const sort = document.getElementById('sel-sort').value;
+    persons.sort((a,b) => {
+      switch (sort) {
+        case 'name-asc': return (a.latest.nom||'').localeCompare(b.latest.nom||'','fr',{sensitivity:'base'});
+        case 'name-desc': return (b.latest.nom||'').localeCompare(a.latest.nom||'','fr',{sensitivity:'base'});
+        case 'note-desc': return b.avg - a.avg;
+        case 'note-asc': return a.avg - b.avg;
+        case 'classe-asc': return classeLabel(a.latest).localeCompare(classeLabel(b.latest),'fr',{sensitivity:'base',numeric:true});
+        case 'recent':
+        default: return (b.latest.createdAt||0) - (a.latest.createdAt||0);
+      }
+    });
+
+    const rowsHtml = persons.map((p, idx) => {
+      const e = p.latest;
       const matricule = e.matricule ? escapeHtml(e.matricule) : '<span style="color:var(--muted)">—</span>';
-      const sexe = e.sexe === 'M' ? 'M' : e.sexe === 'F' ? 'F' : '—';
-      rowsHtml.push(`
+      const nomComplet = `${escapeHtml(e.nom || '')}${e.prenom ? ' ' + escapeHtml(e.prenom) : ''}`.trim();
+      const years = p.years.length ? escapeHtml(p.years.join(', ')) : '<span style="color:var(--muted)">—</span>';
+      const periodes = p.periodes.length ? escapeHtml(p.periodes.join(', ')) : '<span style="color:var(--muted)">—</span>';
+      return `
         <tr>
-          <td class="col-num">${index}</td>
+          <td class="col-num">${idx+1}</td>
           <td>${matricule}</td>
-          <td><strong>${escapeHtml(e.nom)}</strong>${top}</td>
-          <td>${escapeHtml(sexe)}</td>
+          <td><strong>${nomComplet || '—'}</strong></td>
           <td>${niveauBadge(e.niveau)}</td>
-          <td>${escapeHtml(e.annee ? (e.niveau ? e.niveau + ' ' + e.annee : 'Année ' + e.annee) : '—')}</td>
+          <td>${escapeHtml(e.annee ? ((e.niveau||'') + ' ' + e.annee).trim() : '—')}</td>
           <td>${e.filiere ? escapeHtml(e.filiere) : '<span style="color:var(--muted)">—</span>'}</td>
-          <td>${e.anneeScolaire ? escapeHtml(e.anneeScolaire) : '<span style="color:var(--muted)">—</span>'}</td>
-          <td>${e.promotion ? escapeHtml(e.promotion) : '<span style="color:var(--muted)">—</span>'}</td>
-          <td>${e.periode ? escapeHtml(e.periode) : '<span style="color:var(--muted)">—</span>'}</td>
-          <td>${noteBadge(e.note)}</td>
-          <td><span class="badge badge-blue">${e.__rang || '-'}</span></td>
-          <td>${mentionBadge(e.note)}<div style="font-size:0.72rem;color:var(--muted);margin-top:4px;">${escapeHtml(appreciationFor(e.note))}</div></td>
+          <td>${years}</td>
+          <td>${periodes}</td>
+          <td><span class="badge badge-blue">${p.records.length}</span></td>
+          <td>${noteBadge(p.avg)}</td>
           <td class="actions-col">
             <div class="actions-cell">
-              <button type="button" class="btn btn-secondary btn-sm" data-action="history" data-id="${escapeHtml(e.id)}">Historique</button>
-              <button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-id="${escapeHtml(e.id)}">Modifier</button>
-              <button type="button" class="btn btn-danger btn-sm" data-action="delete" data-id="${escapeHtml(e.id)}">Supprimer</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-action="history" data-id="${escapeHtml(e.id)}">Voir notes / Historique</button>
+              <button type="button" class="btn btn-danger btn-sm" data-action="delete-person" data-id="${escapeHtml(e.id)}">Supprimer</button>
             </div>
           </td>
-        </tr>`);
-    }
-
-    if (groupMode === 'none') {
-      list.forEach(renderRow);
-    } else {
-      const groups = new Map();
-      list.forEach(e => {
-        const key = getGroupKey(e, groupMode) || 'Non classé';
-        if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push(e);
-      });
-      for (const [key, items] of groups.entries()) {
-        rowsHtml.push(`
-          <tr class="group-row">
-            <td colspan="14">${escapeHtml(key)} <span class="group-count">(${items.length} étudiant${items.length > 1 ? 's' : ''})</span></td>
-          </tr>`);
-        items.forEach(renderRow);
-      }
-    }
+        </tr>`;
+    }).join('');
 
     container.innerHTML = `
       <table>
@@ -2138,44 +2381,65 @@
           <tr>
             <th class="col-num">#</th>
             <th>Matricule</th>
-            <th>Nom</th>
-            <th>Sexe</th>
+            <th>Nom & Prénom</th>
             <th>Niveau</th>
-            <th>Classe</th>
+            <th>Année</th>
             <th>Filière</th>
-            <th>Année scolaire</th>
-            <th>Promotion</th>
-            <th>Période</th>
-            <th>Note</th>
-            <th>Rang</th>
-            <th>Mention</th>
+            <th>Années scolaires</th>
+            <th>Périodes</th>
+            <th>Nb notes</th>
+            <th>Moyenne</th>
             <th class="actions-col">Actions</th>
           </tr>
         </thead>
-        <tbody>${rowsHtml.join('')}</tbody>
+        <tbody>${rowsHtml}</tbody>
       </table>`;
 
-    const avg = list.reduce((s, e) => s + e.note, 0) / list.length;
+    const avg = persons.reduce((s,p)=>s+p.avg,0) / persons.length;
     footer.innerHTML = `
-      <span>${list.length} affiché${list.length > 1 ? 's' : ''} sur ${all.length} étudiant${all.length > 1 ? 's' : ''}</span>
-      <span>Moyenne (vue affichée) : <strong style="color:var(--text)">${avg.toFixed(2)} / 20</strong></span>
+      <span>${persons.length} étudiant${persons.length > 1 ? 's' : ''} affiché${persons.length > 1 ? 's' : ''} (${list.length} enregistrement${list.length>1?'s':''})</span>
+      <span>Moyenne (étudiants affichés) : <strong style="color:var(--text)">${avg.toFixed(2)} / 20</strong></span>
     `;
-    updatePrintMeta(list.length, all.length, avg);
+    updatePrintMeta(persons.length, groups.size, avg);
   }
 
   function updatePrintMeta(shown, total, avg) {
     const now = new Date();
     const date = now.toLocaleDateString('fr-FR', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-    document.getElementById('print-meta').textContent = `Généré le ${date} — ${shown} étudiant(s)`;
+    const meta = document.getElementById('print-meta');
+    if (meta) meta.textContent = `Généré le ${date} — ${shown} étudiant(s)`;
     const summary = document.getElementById('print-summary');
-    if (shown > 0 && typeof avg === 'number') {
-      summary.innerHTML = `<p><strong>Nombre d'étudiants (liste imprimée) :</strong> ${shown}</p><p><strong>Moyenne de la liste imprimée :</strong> ${avg.toFixed(2)} / 20</p>`;
-    } else {
-      summary.innerHTML = '';
+    if (summary) {
+      if (shown > 0 && typeof avg === 'number') {
+        summary.innerHTML = `<p><strong>Nombre d'étudiants (liste imprimée) :</strong> ${shown}</p><p><strong>Moyenne de la liste imprimée :</strong> ${avg.toFixed(2)} / 20</p>`;
+      } else {
+        summary.innerHTML = '';
+      }
     }
   }
 
-  // ── SUPPRESSION ──────────────────────────────────────────────────────────
+  async function deletePersonRecords(id) {
+    const etu = etudiants.find(e => e.id === id);
+    if (!etu) return;
+    const key = studentPersonKey(etu);
+    const records = etudiants.filter(e => studentPersonKey(e) === key);
+    confirmAction({
+      title: "Supprimer les données de l'étudiant",
+      message: `Supprimer toutes les notes/enregistrements de "${etu.nom} ${etu.prenom || ''}" (${records.length} enregistrement(s)) ?`,
+      confirmLabel: 'Supprimer',
+      onConfirm: async () => {
+        try {
+          for (const r of records) { await apiDeleteStudent(r.id); }
+          etudiants = etudiants.filter(e => studentPersonKey(e) !== key);
+          updateStats();
+          refreshFilterOptions();
+          renderListe();
+          showToast('Données supprimées.', 'success');
+        } catch (err) { showToast(err.message || 'Erreur suppression.', 'error'); }
+      }
+    });
+  }
+
   function supprimerEtudiant(id) {
     const etu = etudiants.find(e => e.id === id);
     if (!etu) return;
@@ -2605,7 +2869,10 @@
   }
   function renderCurrentSection() {
     const id = getActiveSectionId();
+    if (id === 'registre') renderRegistry();
     if (id === 'liste') renderListe();
+    if (id === 'fiche') renderFiche();
+    if (id === 'bulletins') { refreshBulletinSelects(); generateBulletinPreview(); }
     if (id === 'moyenne') renderMoyenne();
     if (id === 'meilleur') renderMeilleur();
   }
@@ -2831,6 +3098,288 @@
     }
   }
 
+  // ── FICHE / BULLETINS ────────────────────────────────────────────────────
+  function personDisplayName(e) {
+    const n = normalizeText(e.nom || '');
+    const p = normalizeText(e.prenom || '');
+    return (n + (p ? ' ' + p : '')).trim() || 'Étudiant';
+  }
+  function findRegistryForPerson(personKey) {
+    return registryEtudiants.find(r => {
+      const rk = r.matricule ? ('mat:' + normalizeKey(r.matricule)) : ('nom:' + normalizeKey(r.nom||''));
+      return rk === personKey;
+    }) || null;
+  }
+  function getPersonRecordsByKey(key) {
+    return etudiants.filter(e => studentPersonKey(e) === key).slice().sort((a,b)=>{
+      const ya=normalizeText(a.anneeScolaire), yb=normalizeText(b.anneeScolaire);
+      if (ya!==yb) return ya.localeCompare(yb,'fr',{numeric:true,sensitivity:'base'});
+      return normalizeText(a.periode).localeCompare(normalizeText(b.periode),'fr',{numeric:true,sensitivity:'base'});
+    });
+  }
+  function getAllPersons() {
+    const map = new Map();
+    // from registry
+    registryEtudiants.forEach(r => {
+      const key = r.matricule ? ('mat:' + normalizeKey(r.matricule)) : ('nom:' + normalizeKey(r.nom||''));
+      map.set(key, { key, nom:r.nom||'', prenom:r.prenom||'', matricule:r.matricule||'', niveau:r.niveau||'', annee:r.annee||'', filiere:r.filiere||'', anneeScolaireInscription:r.anneeScolaireInscription||'', photo:r.photo||'', source:'registry' });
+    });
+    // enrich / add from grade records
+    etudiants.forEach(e => {
+      const key = studentPersonKey(e);
+      if (!map.has(key)) {
+        map.set(key, { key, nom:e.nom||'', prenom:e.prenom||'', matricule:e.matricule||'', niveau:e.niveau||'', annee:e.annee||'', filiere:e.filiere||'', anneeScolaireInscription:'', photo:e.photo||'', source:'grades' });
+      } else {
+        const p = map.get(key);
+        if (!p.photo && e.photo) p.photo = e.photo;
+        if (!p.prenom && e.prenom) p.prenom = e.prenom;
+        if (!p.matricule && e.matricule) p.matricule = e.matricule;
+      }
+    });
+    return Array.from(map.values()).sort((a,b)=>personDisplayName(a).localeCompare(personDisplayName(b),'fr',{sensitivity:'base'}));
+  }
+
+  function refreshFicheSelect() {
+    const sel = document.getElementById('fiche-student');
+    if (!sel) return;
+    const q = normalizeKey((document.getElementById('fiche-search')||{}).value || '');
+    const persons = getAllPersons().filter(p => {
+      if (!q) return true;
+      return [p.nom,p.prenom,p.matricule,p.filiere,p.niveau,p.annee].map(normalizeKey).join(' ').includes(q);
+    });
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">— Sélectionner un étudiant —</option>' + persons.map(p => `<option value="${escapeHtml(p.key)}">${escapeHtml(personDisplayName(p))}${p.matricule ? ' ('+escapeHtml(p.matricule)+')' : ''}</option>`).join('');
+    if (persons.some(p=>p.key===cur)) sel.value = cur;
+  }
+
+  function renderFiche() {
+    refreshFicheSelect();
+    const key = (document.getElementById('fiche-student')||{}).value || '';
+    const box = document.getElementById('fiche-content');
+    if (!box) return;
+    if (!key) { box.className='empty-state'; box.innerHTML='<p>Sélectionnez un étudiant pour afficher sa fiche.</p>'; return; }
+    const persons = getAllPersons();
+    const p = persons.find(x=>x.key===key);
+    if (!p) { box.className='empty-state'; box.innerHTML='<p>Étudiant introuvable.</p>'; return; }
+    const records = getPersonRecordsByKey(key);
+    const reg = findRegistryForPerson(key);
+    const photo = p.photo || (reg && reg.photo) || '';
+    const infoRows = [
+      ['Matricule', p.matricule || '—'],
+      ['Nom', p.nom || '—'],
+      ['Prénom', p.prenom || '—'],
+      ['Année scolaire d\'inscription', (reg && reg.anneeScolaireInscription) || p.anneeScolaireInscription || '—'],
+      ['Filière', p.filiere || (reg && reg.filiere) || '—'],
+      ['Niveau', p.niveau || (reg && reg.niveau) || '—'],
+      ['Année', p.annee || (reg && reg.annee) || '—']
+    ];
+    const notesHtml = records.length ? `
+      <div class="table-wrap" style="margin-top:14px;">
+        <table style="min-width:760px;">
+          <thead><tr><th>Année scolaire</th><th>Période</th><th>Classe</th><th>Filière</th><th>Note générale</th><th>Mention</th><th>Détails</th></tr></thead>
+          <tbody>
+            ${records.map(r => `
+              <tr>
+                <td>${escapeHtml(r.anneeScolaire || '—')}</td>
+                <td>${escapeHtml(r.periode || '—')}</td>
+                <td>${escapeHtml([r.niveau,r.annee].filter(Boolean).join(' ') || '—')}</td>
+                <td>${escapeHtml(r.filiere || '—')}</td>
+                <td><strong>${Number(r.note||0).toFixed(2)} / 20</strong></td>
+                <td>${escapeHtml(mentionFor(Number(r.note||0)))}</td>
+                <td><button type="button" class="btn btn-secondary btn-sm" onclick="openHistoryForStudent('${escapeHtml(r.id)}')">Voir</button></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>` : `<div class="empty-state" style="margin-top:10px;"><p>Aucune note enregistrée pour cet étudiant.</p></div>`;
+
+    box.className = '';
+    box.innerHTML = `
+      <div class="result-card" style="text-align:left;">
+        <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;">
+          ${photo ? `<img src="${photo}" alt="Photo étudiant" class="avatar-photo student-photo" style="width:110px;height:110px;object-fit:cover;border-radius:14px;border:1px solid var(--line);">` : `<div class="avatar-initials student-photo" style="width:110px;height:110px;border-radius:14px;font-size:1.6rem;">${escapeHtml((((p.prenom||p.nom||'?')[0]||'?') + ((p.nom||'')[0]||'')).toUpperCase())}</div>`}
+          <div style="flex:1;min-width:240px;">
+            <h3 style="margin:0 0 8px 0;">${escapeHtml(personDisplayName(p))}</h3>
+            <div class="result-grid">
+              ${infoRows.map(([k,v])=>`<div class="mini-stat"><div class="k">${escapeHtml(k)}</div><div class="v" style="font-size:0.95rem;">${escapeHtml(String(v))}</div></div>`).join('')}
+            </div>
+          </div>
+        </div>
+        <h4 style="margin:18px 0 8px 0;">Notes / historique</h4>
+        ${notesHtml}
+      </div>`;
+  }
+
+  function refreshBulletinSelects() {
+    const sel = document.getElementById('bull-student');
+    if (!sel) return;
+    const q = normalizeKey((document.getElementById('bull-search')||{}).value || '');
+    const persons = getAllPersons().filter(p => {
+      if (!q) return true;
+      return [p.nom,p.prenom,p.matricule].map(normalizeKey).join(' ').includes(q);
+    });
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">— Sélectionner un étudiant —</option>' + persons.map(p => `<option value="${escapeHtml(p.key)}">${escapeHtml(personDisplayName(p))}${p.matricule ? ' ('+escapeHtml(p.matricule)+')' : ''}</option>`).join('');
+    if (persons.some(p=>p.key===cur)) sel.value = cur;
+    refreshBulletinContextOptions();
+  }
+
+  function refreshBulletinContextOptions() {
+    const key = (document.getElementById('bull-student')||{}).value || '';
+    const records = key ? getPersonRecordsByKey(key) : [];
+    const periodeSel = document.getElementById('bull-periode');
+    const anneeSel = document.getElementById('bull-annee');
+    if (periodeSel) {
+      const vals = Array.from(new Set(records.map(r=>normalizeText(r.periode)).filter(Boolean)));
+      periodeSel.innerHTML = '<option value="">— Période —</option>' + vals.map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+    }
+    if (anneeSel) {
+      const vals = Array.from(new Set(records.map(r=>normalizeText(r.anneeScolaire)).filter(Boolean)));
+      anneeSel.innerHTML = '<option value="">— Année scolaire —</option>' + vals.map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+    }
+    updateBulletinTypeVisibility();
+  }
+
+  function updateBulletinTypeVisibility() {
+    const type = (document.getElementById('bull-type')||{}).value || 'periode';
+    const p = document.getElementById('bull-periode');
+    const a = document.getElementById('bull-annee');
+    const c = document.getElementById('bull-cycle');
+    if (p) p.style.display = type === 'periode' ? '' : 'none';
+    if (a) a.style.display = (type === 'annee' || type === 'periode') ? '' : 'none';
+    if (c) c.style.display = type === 'cycle' ? '' : 'none';
+  }
+
+  function average(nums) { const a = nums.filter(n=>Number.isFinite(n)); return a.length ? a.reduce((s,n)=>s+n,0)/a.length : 0; }
+
+  function buildBulletinHTML() {
+    const key = (document.getElementById('bull-student')||{}).value || '';
+    const type = (document.getElementById('bull-type')||{}).value || 'periode';
+    const periode = (document.getElementById('bull-periode')||{}).value || '';
+    const annee = (document.getElementById('bull-annee')||{}).value || '';
+    const cycle = (document.getElementById('bull-cycle')||{}).value || '';
+    const person = getAllPersons().find(p=>p.key===key);
+    if (!person) return { error: "Sélectionnez un étudiant." };
+    const records = getPersonRecordsByKey(key);
+    if (!records.length) return { error: "Aucune note trouvée pour cet étudiant." };
+    const reg = findRegistryForPerson(key) || {};
+
+    const header = `
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">
+        <div>
+          <h2 style="margin:0;">Bulletin scolaire</h2>
+          <div style="color:#555;margin-top:4px;">${escapeHtml((window.appSettings&&window.appSettings.etablissementNom)||'Établissement')}</div>
+        </div>
+        <div style="text-align:right;font-size:12px;color:#555;">Généré le ${new Date().toLocaleDateString('fr-FR')}</div>
+      </div>
+      <hr style="margin:12px 0;">
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;font-size:13px;">
+        <div><strong>Nom :</strong> ${escapeHtml(person.nom||'—')}</div>
+        <div><strong>Prénom :</strong> ${escapeHtml(person.prenom||'—')}</div>
+        <div><strong>Matricule :</strong> ${escapeHtml(person.matricule||'—')}</div>
+        <div><strong>Filière :</strong> ${escapeHtml(person.filiere||reg.filiere||'—')}</div>
+        <div><strong>Niveau/Année :</strong> ${escapeHtml([person.niveau||reg.niveau, person.annee||reg.annee].filter(Boolean).join(' ')||'—')}</div>
+        <div><strong>Année scolaire d'inscription :</strong> ${escapeHtml(person.anneeScolaireInscription||reg.anneeScolaireInscription||'—')}</div>
+      </div>`;
+
+    function subjectsTable(details) {
+      if (!Array.isArray(details) || !details.length) return '<div style="color:#666;font-size:12px;margin-top:8px;">Détail des matières non disponible.</div>';
+      return `<table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:12px;">
+        <thead><tr>
+          <th style="border:1px solid #999;padding:6px;text-align:left;">Matière</th>
+          <th style="border:1px solid #999;padding:6px;">Note classe</th>
+          <th style="border:1px solid #999;padding:6px;">Note examen</th>
+          <th style="border:1px solid #999;padding:6px;">Coef</th>
+          <th style="border:1px solid #999;padding:6px;">Note matière</th>
+        </tr></thead>
+        <tbody>
+          ${details.map(d=>`<tr>
+            <td style="border:1px solid #999;padding:6px;">${escapeHtml(d.matiere||'')}</td>
+            <td style="border:1px solid #999;padding:6px;text-align:center;">${Number(d.classe||0).toFixed(2)}</td>
+            <td style="border:1px solid #999;padding:6px;text-align:center;">${Number(d.examen||0).toFixed(2)}</td>
+            <td style="border:1px solid #999;padding:6px;text-align:center;">${Number(d.coef||0).toFixed(2)}</td>
+            <td style="border:1px solid #999;padding:6px;text-align:center;"><strong>${Number(d.noteMatiere||0).toFixed(2)}</strong></td>
+          </tr>`).join('')}
+        </tbody></table>`;
+    }
+
+    let title = '';
+    let body = '';
+
+    if (type === 'periode') {
+      const recs = records.filter(r => (!annee || normalizeText(r.anneeScolaire)===normalizeText(annee)) && (!periode || normalizeText(r.periode)===normalizeText(periode)));
+      if (!recs.length) return { error: "Aucun enregistrement pour la période/année sélectionnée." };
+      const r = recs[recs.length-1];
+      title = `Bulletin ${r.periode || 'période'} ${r.anneeScolaire ? '('+r.anneeScolaire+')' : ''}`;
+      body = `
+        <div style="margin-top:12px;font-size:13px;"><strong>Période :</strong> ${escapeHtml(r.periode||'—')} &nbsp; | &nbsp; <strong>Année scolaire :</strong> ${escapeHtml(r.anneeScolaire||'—')}</div>
+        ${subjectsTable(r.details)}
+        <div style="margin-top:12px;font-size:14px;"><strong>Note générale :</strong> ${Number(r.note||0).toFixed(2)} / 20 &nbsp; | &nbsp; <strong>Mention :</strong> ${escapeHtml(mentionFor(Number(r.note||0)))}</div>`;
+    } else if (type === 'annee') {
+      const recs = records.filter(r => !annee || normalizeText(r.anneeScolaire)===normalizeText(annee));
+      if (!recs.length) return { error: "Aucun enregistrement pour l'année scolaire sélectionnée." };
+      title = `Bulletin annuel ${annee || recs[0].anneeScolaire || ''}`;
+      const avg = average(recs.map(r=>Number(r.note||0)));
+      body = `
+        <div style="margin-top:12px;font-size:13px;"><strong>Année scolaire :</strong> ${escapeHtml(annee || recs[0].anneeScolaire || '—')}</div>
+        ${recs.map(r=>`
+          <div style="margin-top:12px;padding:10px;border:1px solid #ccc;border-radius:8px;">
+            <div style="font-weight:700;">${escapeHtml(r.periode||'Période')}</div>
+            ${subjectsTable(r.details)}
+            <div style="margin-top:8px;font-size:13px;"><strong>Note générale :</strong> ${Number(r.note||0).toFixed(2)} / 20 (${escapeHtml(mentionFor(Number(r.note||0)))})</div>
+          </div>`).join('')}
+        <div style="margin-top:14px;font-size:15px;"><strong>Moyenne annuelle :</strong> ${avg.toFixed(2)} / 20</div>`;
+    } else if (type === 'cycle') {
+      const recs = records.filter(r => !cycle || normalizeText(r.niveau)===normalizeText(cycle));
+      if (!recs.length) return { error: "Aucun enregistrement pour le cycle sélectionné." };
+      title = `Bulletin de cycle ${cycle || (recs[0].niveau||'')}`;
+      const avg = average(recs.map(r=>Number(r.note||0)));
+      body = `
+        <div style="margin-top:12px;font-size:13px;"><strong>Cycle :</strong> ${escapeHtml(cycle || recs[0].niveau || '—')}</div>
+        <table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:12px;">
+          <thead><tr><th style="border:1px solid #999;padding:6px;">Année scolaire</th><th style="border:1px solid #999;padding:6px;">Période</th><th style="border:1px solid #999;padding:6px;">Niveau</th><th style="border:1px solid #999;padding:6px;">Note générale</th></tr></thead>
+          <tbody>${recs.map(r=>`<tr><td style="border:1px solid #999;padding:6px;">${escapeHtml(r.anneeScolaire||'—')}</td><td style="border:1px solid #999;padding:6px;">${escapeHtml(r.periode||'—')}</td><td style="border:1px solid #999;padding:6px;">${escapeHtml([r.niveau,r.annee].filter(Boolean).join(' ')||'—')}</td><td style="border:1px solid #999;padding:6px;text-align:center;"><strong>${Number(r.note||0).toFixed(2)}</strong></td></tr>`).join('')}</tbody>
+        </table>
+        <div style="margin-top:14px;font-size:15px;"><strong>Moyenne du cycle :</strong> ${avg.toFixed(2)} / 20</div>`;
+    } else {
+      title = 'Bulletin général (tous cycles)';
+      const cycles = ['Licence','Master','Doctorat'];
+      const avgGlobal = average(records.map(r=>Number(r.note||0)));
+      body = cycles.map(cy => {
+        const recs = records.filter(r=>normalizeText(r.niveau)===normalizeText(cy));
+        if (!recs.length) return '';
+        return `<div style="margin-top:12px;padding:10px;border:1px solid #ccc;border-radius:8px;">
+          <div style="font-weight:700;">${cy}</div>
+          <div style="font-size:12px;color:#444;margin-top:4px;">Moyenne du cycle: ${average(recs.map(r=>Number(r.note||0))).toFixed(2)} / 20</div>
+          <table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:12px;">
+            <thead><tr><th style="border:1px solid #999;padding:6px;">Année scolaire</th><th style="border:1px solid #999;padding:6px;">Période</th><th style="border:1px solid #999;padding:6px;">Classe</th><th style="border:1px solid #999;padding:6px;">Note</th></tr></thead>
+            <tbody>${recs.map(r=>`<tr><td style="border:1px solid #999;padding:6px;">${escapeHtml(r.anneeScolaire||'—')}</td><td style="border:1px solid #999;padding:6px;">${escapeHtml(r.periode||'—')}</td><td style="border:1px solid #999;padding:6px;">${escapeHtml([r.niveau,r.annee].filter(Boolean).join(' ')||'—')}</td><td style="border:1px solid #999;padding:6px;text-align:center;">${Number(r.note||0).toFixed(2)}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>`;
+      }).join('') + `<div style="margin-top:14px;font-size:15px;"><strong>Moyenne générale (tous cycles) :</strong> ${avgGlobal.toFixed(2)} / 20</div>`;
+    }
+
+    const html = `<div style="font-family:Arial,sans-serif;color:#111;">${header}<h3 style="margin:14px 0 6px 0;">${escapeHtml(title)}</h3>${body}</div>`;
+    return { title, html, person };
+  }
+
+  function generateBulletinPreview() {
+    const box = document.getElementById('bulletin-preview');
+    const res = buildBulletinHTML();
+    if (res.error) { box.innerHTML = `<div class="empty-state"><p>${escapeHtml(res.error)}</p></div>`; return; }
+    box.innerHTML = `<div style="background:#fff;color:#111;padding:18px;border-radius:10px;border:1px solid #ddd;max-width:980px;">${res.html}</div>`;
+  }
+
+  function printBulletin() {
+    const res = buildBulletinHTML();
+    if (res.error) { showToast(res.error,'error'); return; }
+    const w = window.open('', '_blank');
+    if (!w) { showToast("Popup bloquée. Autorisez l'ouverture pour imprimer.", 'error'); return; }
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(res.title||'Bulletin')}</title>
+      <style>body{font-family:Arial,sans-serif;padding:20px;color:#111;} @media print {.no-print{display:none!important}}</style>
+      </head><body>${res.html}<script>window.onload=function(){window.print();};<\/script></body></html>`);
+    w.document.close();
+  }
+
   function studentPersonKey(e) {
     const m = normalizeKey(e.matricule || '');
     if (m) return 'mat:' + m;
@@ -3024,6 +3573,19 @@
     document.getElementById('tab-register').addEventListener('click', () => setAuthTab('register'));
     document.getElementById('login-form').addEventListener('submit', handleLogin);
     document.getElementById('register-form').addEventListener('submit', handleRegister);
+    // Thème
+    function applyTheme(theme) {
+      const t = theme === 'light' ? 'light' : 'dark';
+      document.body.setAttribute('data-theme', t);
+      localStorage.setItem('app_theme', t);
+      const btn = document.getElementById('btn-theme');
+      if (btn) btn.textContent = t === 'light' ? '☀️ Thème' : '🌙 Thème';
+    }
+    applyTheme(localStorage.getItem('app_theme') || 'dark');
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      applyTheme(document.body.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+    });
+
     document.getElementById('btn-logout').addEventListener('click', logout);
     document.getElementById('setup-save').addEventListener('click', saveSetup);
     document.getElementById('btn-save-profile').addEventListener('click', saveProfile);
@@ -3065,21 +3627,37 @@
       btn.addEventListener('click', () => showSection(btn.dataset.section, btn));
     });
 
-    // Formulaire
-    document.getElementById('form-etudiant').addEventListener('submit', handleSubmit);
-    document.getElementById('btn-cancel-edit').addEventListener('click', () => {
-      resetForm();
+    // Formulaire registre (Liste d'étudiant)
+    document.getElementById('form-registre').addEventListener('submit', handleRegistrySubmit);
+    document.getElementById('btn-reg-cancel').addEventListener('click', () => {
+      resetRegistryForm();
       showToast('Modification annulée.', 'info');
     });
-
-    // Niveau -> année/filière
-    document.getElementById('inp-niveau').addEventListener('change', () => {
-      refreshAnneeOptions('');
-      refreshFiliereOptions('');
+    document.getElementById('reg-niveau').addEventListener('change', () => {
+      refreshRegAnneeOptions('');
+      refreshRegFiliereOptions('');
     });
-    document.getElementById('inp-filiere').addEventListener('change', (e) => {
-      toggleFiliereAutre(e.target.value);
+    document.getElementById('reg-filiere').addEventListener('change', () => {
+      toggleRegFiliereAutre();
     });
+    document.getElementById('registry-table-container').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-reg-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      if (btn.dataset.regAction === 'edit') startEditRegistry(id);
+      if (btn.dataset.regAction === 'delete') deleteRegistry(id);
+    });
+    const regPhoto = document.getElementById('reg-photo');
+    if (regPhoto) regPhoto.addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      try {
+        const dataUrl = await fileToDataUrlResized(f, 320, 320, 0.82);
+        setRegPhotoPreview(dataUrl);
+      } catch(err) { showToast('Photo invalide.', 'error'); }
+    });
+    const regPhotoClear = document.getElementById('btn-reg-photo-clear');
+    if (regPhotoClear) regPhotoClear.addEventListener('click', () => setRegPhotoPreview(''));
 
     // Liste: recherche / tri / filtres / regroupement
     document.getElementById('inp-search').addEventListener('input', renderListe);
@@ -3095,9 +3673,7 @@
     document.getElementById('fil-note-min').addEventListener('input', renderListe);
     document.getElementById('fil-note-max').addEventListener('input', renderListe);
 
-    // Période (formulaire ajout)
-    const inpPerType = document.getElementById('inp-periode-type');
-    if (inpPerType) inpPerType.addEventListener('change', () => refreshPeriodeOptions('inp-periode-type','inp-periode-valeur',''));
+    // (formulaire ajout ancien supprimé - registre utilisé)
     const calcAddPerType = document.getElementById('calc-add-periode-type');
     if (calcAddPerType) calcAddPerType.addEventListener('change', () => refreshPeriodeOptions('calc-add-periode-type','calc-add-periode-valeur',''));
 
@@ -3109,6 +3685,25 @@
     document.getElementById('calc-add-cancel').addEventListener('click', closeCalcAddModal);
     document.getElementById('calc-add-confirm').addEventListener('click', submitCalcAdd);
     document.getElementById('calc-add-overlay').addEventListener('click', (e) => { if (e.target.id === 'calc-add-overlay') closeCalcAddModal(); });
+
+    // Fiche étudiant
+    const ficheSearch = document.getElementById('fiche-search');
+    if (ficheSearch) ficheSearch.addEventListener('input', renderFiche);
+    const ficheStudent = document.getElementById('fiche-student');
+    if (ficheStudent) ficheStudent.addEventListener('change', renderFiche);
+
+    // Bulletins
+    const bullSearch = document.getElementById('bull-search');
+    if (bullSearch) bullSearch.addEventListener('input', refreshBulletinSelects);
+    const bullStudent = document.getElementById('bull-student');
+    if (bullStudent) bullStudent.addEventListener('change', refreshBulletinContextOptions);
+    const bullType = document.getElementById('bull-type');
+    if (bullType) bullType.addEventListener('change', () => { updateBulletinTypeVisibility(); generateBulletinPreview(); });
+    ['bull-periode','bull-annee','bull-cycle'].forEach(id => { const el=document.getElementById(id); if(el) el.addEventListener('change', generateBulletinPreview); });
+    const btnBullGen = document.getElementById('btn-bull-generate');
+    if (btnBullGen) btnBullGen.addEventListener('click', generateBulletinPreview);
+    const btnBullPrint = document.getElementById('btn-bull-print');
+    if (btnBullPrint) btnBullPrint.addEventListener('click', printBulletin);
     document.getElementById('calc-add-niveau').addEventListener('change', () => refreshCalcAddAnnees(''));
     document.getElementById('calc-filiere').addEventListener('change', () => {
       const v = document.getElementById('calc-filiere').value;
@@ -3137,6 +3732,7 @@
       if (btn.dataset.action === 'history') openHistoryForStudent(id);
       if (btn.dataset.action === 'edit') startEdit(id);
       if (btn.dataset.action === 'delete') supprimerEtudiant(id);
+      if (btn.dataset.action === 'delete-person') deletePersonRecords(id);
     });
 
     // Aperçu rapide -> filtre liste
@@ -3217,14 +3813,13 @@
     });
 
     // Initialisation
-    refreshAnneeOptions('');
-    refreshFiliereOptions('');
+    refreshRegAnneeOptions('');
+    refreshRegFiliereOptions('');
     refreshFilterOptions();
     updateStats();
     renderListe();
     refreshCalcFilieres();
     refreshCalcPeriodes();
-    refreshPeriodeOptions('inp-periode-type','inp-periode-valeur','');
     resetCalc();
 
     const ok = await restoreSession();

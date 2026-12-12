@@ -53,6 +53,19 @@ db.exec(`
     details TEXT,
     created_at TEXT NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS student_registry (
+    id TEXT PRIMARY KEY,
+    owner_id TEXT NOT NULL,
+    matricule TEXT,
+    nom TEXT NOT NULL,
+    prenom TEXT,
+    annee_scolaire_inscription TEXT,
+    filiere TEXT,
+    niveau TEXT,
+    annee TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
 `);
 
 function ensureColumn(table, column, def) {
@@ -61,6 +74,10 @@ function ensureColumn(table, column, def) {
 }
 ensureColumn('users', 'role', "TEXT NOT NULL DEFAULT 'user'");
 ensureColumn('students', 'details_json', "TEXT");
+ensureColumn('students', 'prenom', "TEXT");
+ensureColumn('student_registry', 'prenom', "TEXT");
+ensureColumn('student_registry', 'photo', "TEXT");
+ensureColumn('students', 'photo', "TEXT");
 
 function nowIso() { return new Date().toISOString(); }
 function uid() { return crypto.randomBytes(16).toString('hex'); }
@@ -158,6 +175,7 @@ function mapStudentRow(r) {
   return {
     id: r.id,
     nom: r.nom,
+    prenom: r.prenom || '',
     matricule: r.matricule || '',
     sexe: r.sexe || '',
     niveau: r.niveau || '',
@@ -168,7 +186,55 @@ function mapStudentRow(r) {
     periode: r.periode || '',
     note: Number(r.note || 0),
     details,
+    photo: r.photo || '',
     createdAt: r.created_at ? Date.parse(r.created_at) || Date.now() : Date.now()
+  };
+}
+
+function safePhoto(v) {
+  const s = String(v || '');
+  if (!s) return '';
+  if (!s.startsWith('data:image/')) return '';
+  return s.length <= 350000 ? s : ''; // ~250KB
+}
+function mapRegistryRow(r) {
+  return {
+    id: r.id,
+    matricule: r.matricule || '',
+    nom: r.nom || '',
+    prenom: r.prenom || '',
+    anneeScolaireInscription: r.annee_scolaire_inscription || '',
+    filiere: r.filiere || '',
+    niveau: r.niveau || '',
+    annee: r.annee || '',
+    photo: r.photo || '',
+    createdAt: r.created_at ? Date.parse(r.created_at) || Date.now() : Date.now()
+  };
+}
+
+function validateRegistryInput(body) {
+  const nom = normalizeName(body.nom);
+  const prenom = normalizeName(body.prenom || body.prenom === '' ? body.prenom : (body.prénom || ''));
+  if (!nom || nom.length < 2) return { error: 'Nom invalide.' };
+  if (!/^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$/.test(nom)) return { error: 'Nom invalide.' };
+  if (prenom && !/^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$/.test(prenom)) return { error: 'Prénom invalide.' };
+  const niveau = normalizeText(body.niveau);
+  const annee = normalizeText(body.annee);
+  const filiere = normalizeText(body.filiere);
+  if (!niveau) return { error: 'Niveau requis.' };
+  if (!annee) return { error: 'Année requise.' };
+  if (!filiere) return { error: 'Filière requise.' };
+  return {
+    value: {
+      matricule: normalizeText(body.matricule),
+      nom,
+      prenom: normalizeText(body.prenom || body.prénom || ''),
+      annee_scolaire_inscription: normalizeText(body.anneeScolaireInscription || body.anneeScolaire || ''),
+      filiere,
+      niveau,
+      annee,
+      photo: safePhoto(body.photo)
+    }
   };
 }
 
@@ -186,6 +252,7 @@ function validateStudentInput(body) {
   return {
     value: {
       nom,
+      prenom: normalizeText(body.prenom),
       matricule: normalizeText(body.matricule),
       sexe: (body.sexe === 'M' || body.sexe === 'F') ? body.sexe : '',
       niveau,
@@ -195,6 +262,7 @@ function validateStudentInput(body) {
       promotion: normalizeText(body.promotion),
       periode: normalizeText(body.periode),
       note,
+      photo: safePhoto(body.photo),
       details_json: body.details ? JSON.stringify(body.details).slice(0, 200000) : null
     }
   };
@@ -267,6 +335,81 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true });
     }
 
+    // Student registry (liste unique des étudiants)
+    if (pathname.startsWith('/api/registry')) {
+      const user = getAuthUser(req);
+      if (!user) return sendJson(res, 401, { error: 'Non connecté.' });
+      if (user.banned) return sendJson(res, 403, { error: 'Compte banni.' });
+
+      if (method === 'GET' && pathname === '/api/registry') {
+        const rows = db.prepare('SELECT * FROM student_registry WHERE owner_id=? ORDER BY created_at DESC').all(user.id);
+        return sendJson(res, 200, { students: rows.map(mapRegistryRow) });
+      }
+
+      if (method === 'POST' && pathname === '/api/registry') {
+        const body = await getBody(req);
+        const v = validateRegistryInput(body);
+        if (v.error) return sendJson(res, 400, { error: v.error });
+        // no duplicates
+        if (v.value.matricule) {
+          const dupMat = db.prepare('SELECT id FROM student_registry WHERE owner_id=? AND LOWER(matricule)=LOWER(?)').get(user.id, v.value.matricule);
+          if (dupMat) return sendJson(res, 409, { error: 'Ce matricule existe déjà dans la liste des étudiants.' });
+        }
+        const dup = db.prepare(`SELECT id FROM student_registry WHERE owner_id=? AND LOWER(nom)=LOWER(?) AND LOWER(COALESCE(prenom,''))=LOWER(?) AND LOWER(niveau)=LOWER(?) AND LOWER(annee)=LOWER(?) AND LOWER(filiere)=LOWER(?)`).get(user.id, v.value.nom, v.value.prenom, v.value.niveau, v.value.annee, v.value.filiere);
+        if (dup) return sendJson(res, 409, { error: 'Cet étudiant existe déjà dans la liste (doublon).' });
+        const id = uid();
+        const createdAt = nowIso();
+        db.prepare(`INSERT INTO student_registry (id,owner_id,matricule,nom,prenom,annee_scolaire_inscription,filiere,niveau,annee,photo,created_at,updated_at)
+          VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).run(id, user.id, v.value.matricule, v.value.nom, v.value.prenom, v.value.annee_scolaire_inscription, v.value.filiere, v.value.niveau, v.value.annee, v.value.photo, createdAt, createdAt);
+        logActivity(user.id, 'registry_create', `${v.value.nom} ${v.value.prenom}`.trim());
+        const row = db.prepare('SELECT * FROM student_registry WHERE id=? AND owner_id=?').get(id, user.id);
+        return sendJson(res, 201, { student: mapRegistryRow(row) });
+      }
+
+      const regIdMatch = pathname.match(/^\/api\/registry\/([^\/]+)$/);
+      if (regIdMatch) {
+        const id = decodeURIComponent(regIdMatch[1]);
+        if (method === 'PUT') {
+          const body = await getBody(req);
+          const v = validateRegistryInput(body);
+          if (v.error) return sendJson(res, 400, { error: v.error });
+          const existing = db.prepare('SELECT id FROM student_registry WHERE id=? AND owner_id=?').get(id, user.id);
+          if (!existing) return sendJson(res, 404, { error: 'Étudiant introuvable.' });
+          if (v.value.matricule) {
+            const dupMat = db.prepare('SELECT id FROM student_registry WHERE owner_id=? AND LOWER(matricule)=LOWER(?) AND id<>?').get(user.id, v.value.matricule, id);
+            if (dupMat) return sendJson(res, 409, { error: 'Ce matricule existe déjà dans la liste des étudiants.' });
+          }
+          const dup = db.prepare(`SELECT id FROM student_registry WHERE owner_id=? AND LOWER(nom)=LOWER(?) AND LOWER(COALESCE(prenom,''))=LOWER(?) AND LOWER(niveau)=LOWER(?) AND LOWER(annee)=LOWER(?) AND LOWER(filiere)=LOWER(?) AND id<>?`).get(user.id, v.value.nom, v.value.prenom, v.value.niveau, v.value.annee, v.value.filiere, id);
+          if (dup) return sendJson(res, 409, { error: 'Cet étudiant existe déjà dans la liste (doublon).' });
+          db.prepare(`UPDATE student_registry SET matricule=?,nom=?,prenom=?,annee_scolaire_inscription=?,filiere=?,niveau=?,annee=?,photo=?,updated_at=? WHERE id=? AND owner_id=?`)
+            .run(v.value.matricule, v.value.nom, v.value.prenom, v.value.annee_scolaire_inscription, v.value.filiere, v.value.niveau, v.value.annee, v.value.photo, nowIso(), id, user.id);
+          logActivity(user.id, 'registry_update', `${v.value.nom} ${v.value.prenom}`.trim());
+          const row = db.prepare('SELECT * FROM student_registry WHERE id=? AND owner_id=?').get(id, user.id);
+          return sendJson(res, 200, { student: mapRegistryRow(row) });
+        }
+        if (method === 'DELETE') {
+          const existing = db.prepare('SELECT nom,prenom FROM student_registry WHERE id=? AND owner_id=?').get(id, user.id);
+          if (!existing) return sendJson(res, 404, { error: 'Étudiant introuvable.' });
+          db.prepare('DELETE FROM student_registry WHERE id=? AND owner_id=?').run(id, user.id);
+          logActivity(user.id, 'registry_delete', `${existing.nom} ${existing.prenom||''}`.trim());
+          return sendJson(res, 200, { ok: true });
+        }
+      }
+
+      if (method === 'POST' && pathname === '/api/registry/bulk-delete') {
+        const body = await getBody(req);
+        const ids = Array.isArray(body.ids) ? body.ids.map(String).slice(0, 500) : [];
+        if (!ids.length) return sendJson(res, 400, { error: 'Aucun id fourni.' });
+        const stmt = db.prepare('DELETE FROM student_registry WHERE id=? AND owner_id=?');
+        let count = 0;
+        for (const id of ids) { const info = stmt.run(id, user.id); count += info.changes || 0; }
+        logActivity(user.id, 'registry_bulk_delete', `${count} supprimé(s)`);
+        return sendJson(res, 200, { ok: true, count });
+      }
+
+      return sendJson(res, 404, { error: 'Route étudiants introuvable.' });
+    }
+
     // Students (per authenticated user)
     if (pathname.startsWith('/api/students')) {
       const user = getAuthUser(req);
@@ -284,9 +427,9 @@ const server = http.createServer(async (req, res) => {
         if (v.error) return sendJson(res, 400, { error: v.error });
         const id = uid();
         const createdAt = nowIso();
-        db.prepare(`INSERT INTO students (id,owner_id,nom,matricule,sexe,niveau,annee,filiere,annee_scolaire,promotion,periode,note,details_json,created_at,updated_at)
-          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
-          .run(id, user.id, v.value.nom, v.value.matricule, v.value.sexe, v.value.niveau, v.value.annee, v.value.filiere, v.value.annee_scolaire, v.value.promotion, v.value.periode, v.value.note, v.value.details_json, createdAt, createdAt);
+        db.prepare(`INSERT INTO students (id,owner_id,nom,prenom,matricule,sexe,niveau,annee,filiere,annee_scolaire,promotion,periode,note,photo,details_json,created_at,updated_at)
+          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+          .run(id, user.id, v.value.nom, v.value.prenom, v.value.matricule, v.value.sexe, v.value.niveau, v.value.annee, v.value.filiere, v.value.annee_scolaire, v.value.promotion, v.value.periode, v.value.note, v.value.photo, v.value.details_json, createdAt, createdAt);
         logActivity(user.id, 'student_create', v.value.nom);
         const row = db.prepare('SELECT * FROM students WHERE id=? AND owner_id=?').get(id, user.id);
         return sendJson(res, 201, { student: mapStudentRow(row) });
@@ -301,8 +444,8 @@ const server = http.createServer(async (req, res) => {
           if (v.error) return sendJson(res, 400, { error: v.error });
           const existing = db.prepare('SELECT id FROM students WHERE id=? AND owner_id=?').get(id, user.id);
           if (!existing) return sendJson(res, 404, { error: 'Étudiant introuvable.' });
-          db.prepare(`UPDATE students SET nom=?,matricule=?,sexe=?,niveau=?,annee=?,filiere=?,annee_scolaire=?,promotion=?,periode=?,note=?,details_json=?,updated_at=? WHERE id=? AND owner_id=?`)
-            .run(v.value.nom, v.value.matricule, v.value.sexe, v.value.niveau, v.value.annee, v.value.filiere, v.value.annee_scolaire, v.value.promotion, v.value.periode, v.value.note, v.value.details_json, nowIso(), id, user.id);
+          db.prepare(`UPDATE students SET nom=?,prenom=?,matricule=?,sexe=?,niveau=?,annee=?,filiere=?,annee_scolaire=?,promotion=?,periode=?,note=?,photo=?,details_json=?,updated_at=? WHERE id=? AND owner_id=?`)
+            .run(v.value.nom, v.value.prenom, v.value.matricule, v.value.sexe, v.value.niveau, v.value.annee, v.value.filiere, v.value.annee_scolaire, v.value.promotion, v.value.periode, v.value.note, v.value.photo, v.value.details_json, nowIso(), id, user.id);
           logActivity(user.id, 'student_update', v.value.nom);
           const row = db.prepare('SELECT * FROM students WHERE id=? AND owner_id=?').get(id, user.id);
           return sendJson(res, 200, { student: mapStudentRow(row) });
