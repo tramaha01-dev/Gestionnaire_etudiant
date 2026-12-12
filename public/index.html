@@ -1229,6 +1229,18 @@ body[data-theme="light"] .user-pill{background:#fff;}
   </div>
 </div>
 
+
+<!-- Modal historique ?tudiant -->
+<div class="modal-overlay" id="history-overlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="history-title" style="max-width:980px;width:min(980px,96vw);">
+    <h3 id="history-title">Historique / Bulletin de l'?tudiant</h3>
+    <div id="history-content" style="max-height:65vh;overflow:auto;margin-top:10px;"></div>
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" id="history-print">Imprimer le bulletin</button>
+      <button type="button" class="btn btn-primary" id="history-close">Fermer</button>
+    </div>
+  </div>
+</div>
 <!-- Modal pick registered student -->
 <div class="modal-overlay" id="pick-student-overlay" aria-hidden="true">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pick-student-title" style="max-width:980px;width:min(980px,96vw);">
@@ -1248,6 +1260,23 @@ body[data-theme="light"] .user-pill{background:#fff;}
   </div>
 </div>
 
+
+<!-- Modal reset app -->
+<div class="modal-overlay" id="reset-overlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+    <h3 id="reset-title">R?initialiser l'application</h3>
+    <p>Cette action supprime toutes les donn?es de votre compte (inscriptions, notes, historique). Cette action est irr?versible.</p>
+    <div class="form-group">
+      <label>Confirmez avec votre mot de passe</label>
+      <input type="password" id="reset-password" placeholder="Votre mot de passe">
+    </div>
+    <div class="error-msg" id="err-reset" style="margin-top:8px;"></div>
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" id="reset-cancel">Annuler</button>
+      <button type="button" class="btn btn-danger" id="reset-confirm">R?initialiser</button>
+    </div>
+  </div>
+</div>
 <!-- Modal forgot password -->
 <div class="modal-overlay" id="forgot-overlay" aria-hidden="true">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="forgot-title">
@@ -3906,9 +3935,12 @@ async function handleLogin(e) {
       document.getElementById('reset-password').value = '';
       openSimpleModal('reset-overlay');
     });
-    document.getElementById('reset-cancel').addEventListener('click', ()=>closeSimpleModal('reset-overlay'));
-    document.getElementById('reset-overlay').addEventListener('click', (e)=>{ if(e.target.id==='reset-overlay') closeSimpleModal('reset-overlay'); });
-    document.getElementById('reset-confirm').addEventListener('click', async () => {
+    const resetCancel = document.getElementById('reset-cancel');
+    const resetOverlay = document.getElementById('reset-overlay');
+    const resetConfirm = document.getElementById('reset-confirm');
+    if (resetCancel) resetCancel.addEventListener('click', ()=>closeSimpleModal('reset-overlay'));
+    if (resetOverlay) resetOverlay.addEventListener('click', (e)=>{ if(e.target.id==='reset-overlay') closeSimpleModal('reset-overlay'); });
+    if (resetConfirm) resetConfirm.addEventListener('click', async () => {
       showAuthError('err-reset','');
       try {
         const password = String(document.getElementById('reset-password').value || '');
@@ -3922,8 +3954,10 @@ async function handleLogin(e) {
     });
 
     // Biométrie (WebAuthn - appareil)
-    document.getElementById('btn-enable-biometric').addEventListener('click', enableBiometric);
-    document.getElementById('btn-disable-biometric').addEventListener('click', disableBiometric);
+    const btnEnableBio = document.getElementById('btn-enable-biometric');
+    const btnDisableBio = document.getElementById('btn-disable-biometric');
+    if (btnEnableBio) btnEnableBio.addEventListener('click', enableBiometric);
+    if (btnDisableBio) btnDisableBio.addEventListener('click', disableBiometric);
     updateBiometricStatus();
     // Thème
     function applyTheme(theme) {
@@ -4116,9 +4150,12 @@ async function handleLogin(e) {
     });
 
     // Historique modal
-    document.getElementById('history-close').addEventListener('click', closeHistoryModal);
-    document.getElementById('history-overlay').addEventListener('click', (e) => { if (e.target.id === 'history-overlay') closeHistoryModal(); });
-    document.getElementById('history-print').addEventListener('click', printHistoryBulletin);
+    const hClose = document.getElementById('history-close');
+    const hOverlay = document.getElementById('history-overlay');
+    const hPrint = document.getElementById('history-print');
+    if (hClose) hClose.addEventListener('click', closeHistoryModal);
+    if (hOverlay) hOverlay.addEventListener('click', (e) => { if (e.target.id === 'history-overlay') closeHistoryModal(); });
+    if (hPrint) hPrint.addEventListener('click', printHistoryBulletin);
 
     // Cartes statistiques -> filtre liste
     document.getElementById('moyenne-container').addEventListener('click', (e) => {
