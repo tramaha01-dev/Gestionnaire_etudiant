@@ -1457,7 +1457,7 @@
 
   const STORAGE_KEY = 'cfp-stat-etudiants-v3';
   const OLD_KEYS = ['cfp-stat-etudiants-v2'];
-  let etudiants = loadEtudiants();
+  let etudiants = [];
   let editingId = null;
 
   // ── UTILITAIRES ──────────────────────────────────────────────────────────
@@ -2666,7 +2666,7 @@
     if (selected) sel.value = selected;
   }
 
-  function submitCalcAdd() {
+  async function submitCalcAdd() {
     const nom = normalizeName(document.getElementById('calc-add-nom').value);
     const matricule = normalizeText(document.getElementById('calc-add-matricule').value);
     const sexe = document.getElementById('calc-add-sexe').value;
