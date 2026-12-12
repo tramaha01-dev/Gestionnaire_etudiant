@@ -580,8 +580,11 @@ body[data-theme="light"] .user-pill{background:#fff;}
   <aside class="sidebar">
     <div class="sidebar-title">Menu</div>
 
-    <button class="menu-btn active" data-section="registre">
-      <span class="icon">📋</span> Liste d'étudiant
+    <button class="menu-btn active" data-section="inscription">
+      <span class="icon">➕</span> Inscription étudiant
+    </button>
+    <button class="menu-btn" data-section="registre">
+      <span class="icon">📋</span> Liste des étudiants
     </button>
     <button class="menu-btn" data-section="liste">
       <span class="icon">🗂️</span> Donnée étudiant
@@ -635,9 +638,9 @@ body[data-theme="light"] .user-pill{background:#fff;}
   <main class="panel">
 
     <!-- SECTION 1 : Ajouter -->
-    <!-- SECTION REGISTRE : Liste d'étudiant -->
-    <div class="section active" id="sec-registre">
-      <div class="panel-title" id="reg-form-title">Liste d'étudiant</div>
+    <!-- SECTION INSCRIPTION -->
+    <div class="section active" id="sec-inscription">
+      <div class="panel-title" id="reg-form-title">Inscription étudiant</div>
       <div class="panel-sub" id="reg-form-sub">Enregistrez les étudiants ici (sans doublon). Ces informations servent de base pour les notes.</div>
 
       <form id="form-registre" novalidate>
@@ -704,6 +707,25 @@ body[data-theme="light"] .user-pill{background:#fff;}
 
         <div class="form-row">
           <div class="form-group">
+            <label for="reg-cycles-inscrits">L'étudiant est inscrit pour faire quel(s) cycle(s) ?</label>
+            <select id="reg-cycles-inscrits">
+              <option value="">— Sélectionner —</option>
+              <option value="Licence">Licence</option>
+              <option value="Master">Master</option>
+              <option value="Doctorat">Doctorat</option>
+              <option value="Licence, Master">Licence + Master</option>
+              <option value="Master, Doctorat">Master + Doctorat</option>
+              <option value="Licence, Master, Doctorat">Licence + Master + Doctorat</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="reg-nombre-cycles">Nombre de cycles / niveaux</label>
+            <input type="number" id="reg-nombre-cycles" min="1" max="10" placeholder="Ex : 2" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
             <label for="reg-photo">Photo de profil (optionnel)</label>
             <input type="file" id="reg-photo" accept="image/*" />
             <div class="hint" style="margin-top:6px;">La photo sera visible dans la fiche étudiant, mais <strong>pas</strong> dans les impressions/bulletins imprimés.</div>
@@ -718,18 +740,19 @@ body[data-theme="light"] .user-pill{background:#fff;}
         </div>
 
         <div class="form-actions">
-          <button type="submit" class="btn btn-primary" id="btn-reg-submit">Ajouter l'étudiant</button>
+          <button type="submit" class="btn btn-primary" id="btn-reg-submit">Enregistrer l'étudiant</button>
           <button type="button" class="btn btn-secondary" id="btn-reg-cancel" style="display:none;">Annuler</button>
         </div>
         <p class="hint">Les doublons ne sont pas autorisés dans cette liste.</p>
       </form>
+    </div>
 
-      <div style="margin-top:22px;">
-        <div class="panel-title" style="font-size:1rem;">Étudiants enregistrés</div>
-        <div class="panel-sub">Liste unique des étudiants (base d'inscription).</div>
-        <div class="table-wrap" id="registry-table-container"></div>
-        <div class="list-footer" id="registry-footer"></div>
-      </div>
+    <!-- SECTION REGISTRE : Liste des étudiants -->
+    <div class="section" id="sec-registre">
+      <div class="panel-title">Liste des étudiants</div>
+      <div class="panel-sub">Liste unique des étudiants inscrits (base d'inscription).</div>
+      <div class="table-wrap" id="registry-table-container"></div>
+      <div class="list-footer" id="registry-footer"></div>
     </div>
     <div class="section" id="sec-liste">
       <div id="print-area">
@@ -1653,7 +1676,7 @@ async function handleLogin(e) {
     document.getElementById('auth-screen').classList.add('hidden');
     document.getElementById('app-shell').style.display = 'block';
     if (currentUser.role !== 'admin' && getActiveSectionId() === 'admin') {
-      showSection('registre', document.querySelector('.menu-btn[data-section="registre"]'));
+      showSection('inscription', document.querySelector('.menu-btn[data-section="inscription"]'));
     }
     maybeShowSetup();
     await loadStudentsFromServer();
@@ -1897,6 +1920,9 @@ async function handleLogin(e) {
       filiere: normalizeText(raw.filiere),
       niveau: normalizeText(raw.niveau),
       annee: normalizeText(raw.annee),
+      photo: raw.photo || '',
+      cyclesInscrits: normalizeText(raw.cyclesInscrits || raw.cycles_inscrits || ''),
+      nombreCycles: normalizeText(raw.nombreCycles || raw.nombre_cycles || ''),
       createdAt: Number(raw.createdAt) || Date.now()
     };
   }
@@ -1932,8 +1958,8 @@ async function handleLogin(e) {
   function showSection(id, btn) {
     if (id === 'admin' && (!currentUser || currentUser.role !== 'admin')) {
       showToast("Accès réservé à l'administrateur.", 'error');
-      id = 'registre';
-      btn = document.querySelector('.menu-btn[data-section="registre"]');
+      id = 'inscription';
+      btn = document.querySelector('.menu-btn[data-section="inscription"]');
     }
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
     document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
@@ -2182,9 +2208,11 @@ async function handleLogin(e) {
     const anneeEl = document.getElementById('reg-annee-scolaire');
     if (anneeEl) anneeEl.value = defAnnee;
     setRegPhotoPreview('');
-    document.getElementById('reg-form-title').textContent = "Liste d'étudiant";
+    const ci=document.getElementById('reg-cycles-inscrits'); if(ci) ci.value='';
+    const nc=document.getElementById('reg-nombre-cycles'); if(nc) nc.value='';
+    document.getElementById('reg-form-title').textContent = "Inscription étudiant";
     document.getElementById('reg-form-sub').textContent = "Enregistrez les étudiants ici (sans doublon). Ces informations servent de base pour les notes.";
-    document.getElementById('btn-reg-submit').textContent = "Ajouter l'étudiant";
+    document.getElementById('btn-reg-submit').textContent = "Enregistrer l'étudiant";
     document.getElementById('btn-reg-cancel').style.display = 'none';
   }
 
@@ -2204,12 +2232,14 @@ async function handleLogin(e) {
     }
     refreshRegFiliereOptions(etu.filiere || '');
     setRegPhotoPreview(etu.photo || '');
+    const ci=document.getElementById('reg-cycles-inscrits'); if(ci) ci.value = etu.cyclesInscrits || '';
+    const nc=document.getElementById('reg-nombre-cycles'); if(nc) nc.value = etu.nombreCycles || '';
     clearRegErrors();
     document.getElementById('reg-form-title').textContent = "Modifier un étudiant (liste)";
     document.getElementById('reg-form-sub').textContent = `Vous modifiez la fiche de « ${etu.nom} ${etu.prenom || ''} ».`;
     document.getElementById('btn-reg-submit').textContent = "Enregistrer les modifications";
     document.getElementById('btn-reg-cancel').style.display = 'inline-flex';
-    showSection('registre', document.querySelector('.menu-btn[data-section="registre"]'));
+    showSection('inscription', document.querySelector('.menu-btn[data-section="inscription"]'));
     document.getElementById('reg-nom').focus();
   }
 
@@ -2245,7 +2275,9 @@ async function handleLogin(e) {
     ));
     if (dup) { showToast('Cet étudiant existe déjà dans la liste (doublon).', 'error'); return; }
 
-    const payload = { matricule, nom, prenom, anneeScolaireInscription, filiere, niveau, annee, photo: regPhotoData || '' };
+    const cyclesInscrits = normalizeText((document.getElementById('reg-cycles-inscrits')||{}).value || '');
+    const nombreCycles = normalizeText((document.getElementById('reg-nombre-cycles')||{}).value || '');
+    const payload = { matricule, nom, prenom, anneeScolaireInscription, filiere, niveau, annee, photo: regPhotoData || '', cyclesInscrits, nombreCycles };
     try {
       if (editingRegistryId) {
         const saved = await apiUpdateRegistry(editingRegistryId, payload);
@@ -2259,6 +2291,7 @@ async function handleLogin(e) {
       }
       resetRegistryForm();
       renderRegistry();
+      showSection('registre', document.querySelector('.menu-btn[data-section="registre"]'));
     } catch (err) {
       showToast(err.message || "Erreur lors de l'enregistrement.", 'error');
     }
@@ -2295,7 +2328,7 @@ async function handleLogin(e) {
     container.innerHTML = `
       <table style="min-width:760px;">
         <thead><tr>
-          <th class="photo-col">Photo</th><th>#</th><th>Matricule</th><th>Nom</th><th>Prénom</th><th>Année scolaire d'inscription</th><th>Filière</th><th>Niveau</th><th>Année</th><th class="actions-col">Actions</th>
+          <th class="photo-col">Photo</th><th>#</th><th>Matricule</th><th>Nom</th><th>Prénom</th><th>Année scolaire d'inscription</th><th>Filière</th><th>Niveau</th><th>Année</th><th>Cycles inscrits</th><th>Nb cycles</th><th class="actions-col">Actions</th>
         </tr></thead>
         <tbody>
           ${rows.map((e,i)=>`
@@ -2309,6 +2342,8 @@ async function handleLogin(e) {
               <td>${e.filiere ? escapeHtml(e.filiere) : '<span style="color:var(--muted)">—</span>'}</td>
               <td>${niveauBadge(e.niveau)}</td>
               <td>${escapeHtml(e.annee ? ((e.niveau||'') + ' ' + e.annee).trim() : '—')}</td>
+              <td>${e.cyclesInscrits ? escapeHtml(e.cyclesInscrits) : '<span style="color:var(--muted)">—</span>'}</td>
+              <td>${e.nombreCycles ? escapeHtml(String(e.nombreCycles)) : '<span style="color:var(--muted)">—</span>'}</td>
               <td class="actions-col"><div class="actions-cell">
                 <button type="button" class="btn btn-secondary btn-sm" data-reg-action="edit" data-id="${escapeHtml(e.id)}">Modifier</button>
                 <button type="button" class="btn btn-danger btn-sm" data-reg-action="delete" data-id="${escapeHtml(e.id)}">Supprimer</button>

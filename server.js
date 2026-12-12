@@ -77,6 +77,8 @@ ensureColumn('students', 'details_json', "TEXT");
 ensureColumn('students', 'prenom', "TEXT");
 ensureColumn('student_registry', 'prenom', "TEXT");
 ensureColumn('student_registry', 'photo', "TEXT");
+ensureColumn('student_registry', 'cycles_inscrits', "TEXT");
+ensureColumn('student_registry', 'nombre_cycles', "TEXT");
 ensureColumn('students', 'photo', "TEXT");
 
 ensureColumn('users', 'security_question', "TEXT");
@@ -211,6 +213,8 @@ function mapRegistryRow(r) {
     niveau: r.niveau || '',
     annee: r.annee || '',
     photo: r.photo || '',
+    cyclesInscrits: r.cycles_inscrits || '',
+    nombreCycles: r.nombre_cycles || '',
     createdAt: r.created_at ? Date.parse(r.created_at) || Date.now() : Date.now()
   };
 }
@@ -236,7 +240,9 @@ function validateRegistryInput(body) {
       filiere,
       niveau,
       annee,
-      photo: safePhoto(body.photo)
+      photo: safePhoto(body.photo),
+      cycles_inscrits: normalizeText(body.cyclesInscrits || body.cycleInscrit || ''),
+      nombre_cycles: normalizeText(body.nombreCycles || '')
     }
   };
 }
@@ -403,8 +409,8 @@ const server = http.createServer(async (req, res) => {
         if (dup) return sendJson(res, 409, { error: 'Cet étudiant existe déjà dans la liste (doublon).' });
         const id = uid();
         const createdAt = nowIso();
-        db.prepare(`INSERT INTO student_registry (id,owner_id,matricule,nom,prenom,annee_scolaire_inscription,filiere,niveau,annee,photo,created_at,updated_at)
-          VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).run(id, user.id, v.value.matricule, v.value.nom, v.value.prenom, v.value.annee_scolaire_inscription, v.value.filiere, v.value.niveau, v.value.annee, v.value.photo, createdAt, createdAt);
+        db.prepare(`INSERT INTO student_registry (id,owner_id,matricule,nom,prenom,annee_scolaire_inscription,filiere,niveau,annee,photo,cycles_inscrits,nombre_cycles,created_at,updated_at)
+          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(id, user.id, v.value.matricule, v.value.nom, v.value.prenom, v.value.annee_scolaire_inscription, v.value.filiere, v.value.niveau, v.value.annee, v.value.photo, v.value.cycles_inscrits, v.value.nombre_cycles, createdAt, createdAt);
         logActivity(user.id, 'registry_create', `${v.value.nom} ${v.value.prenom}`.trim());
         const row = db.prepare('SELECT * FROM student_registry WHERE id=? AND owner_id=?').get(id, user.id);
         return sendJson(res, 201, { student: mapRegistryRow(row) });
@@ -425,8 +431,8 @@ const server = http.createServer(async (req, res) => {
           }
           const dup = db.prepare(`SELECT id FROM student_registry WHERE owner_id=? AND LOWER(nom)=LOWER(?) AND LOWER(COALESCE(prenom,''))=LOWER(?) AND LOWER(niveau)=LOWER(?) AND LOWER(annee)=LOWER(?) AND LOWER(filiere)=LOWER(?) AND id<>?`).get(user.id, v.value.nom, v.value.prenom, v.value.niveau, v.value.annee, v.value.filiere, id);
           if (dup) return sendJson(res, 409, { error: 'Cet étudiant existe déjà dans la liste (doublon).' });
-          db.prepare(`UPDATE student_registry SET matricule=?,nom=?,prenom=?,annee_scolaire_inscription=?,filiere=?,niveau=?,annee=?,photo=?,updated_at=? WHERE id=? AND owner_id=?`)
-            .run(v.value.matricule, v.value.nom, v.value.prenom, v.value.annee_scolaire_inscription, v.value.filiere, v.value.niveau, v.value.annee, v.value.photo, nowIso(), id, user.id);
+          db.prepare(`UPDATE student_registry SET matricule=?,nom=?,prenom=?,annee_scolaire_inscription=?,filiere=?,niveau=?,annee=?,photo=?,cycles_inscrits=?,nombre_cycles=?,updated_at=? WHERE id=? AND owner_id=?`)
+            .run(v.value.matricule, v.value.nom, v.value.prenom, v.value.annee_scolaire_inscription, v.value.filiere, v.value.niveau, v.value.annee, v.value.photo, v.value.cycles_inscrits, v.value.nombre_cycles, nowIso(), id, user.id);
           logActivity(user.id, 'registry_update', `${v.value.nom} ${v.value.prenom}`.trim());
           const row = db.prepare('SELECT * FROM student_registry WHERE id=? AND owner_id=?').get(id, user.id);
           return sendJson(res, 200, { student: mapRegistryRow(row) });
