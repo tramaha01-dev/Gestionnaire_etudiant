@@ -5,8 +5,8 @@ const crypto = require('crypto');
 const { DatabaseSync } = require('node:sqlite');
 
 const PORT = process.env.PORT || 3000;
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'tramaha01@gmail.com').trim().toLowerCase();
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Mahamadoutra2006';
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'admin@cfp-stat.ml').trim().toLowerCase();
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Admin@2026';
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'data.db');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
@@ -60,6 +60,7 @@ function ensureColumn(table, column, def) {
   if (!cols.includes(column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${def}`);
 }
 ensureColumn('users', 'role', "TEXT NOT NULL DEFAULT 'user'");
+ensureColumn('students', 'details_json', "TEXT");
 
 function nowIso() { return new Date().toISOString(); }
 function uid() { return crypto.randomBytes(16).toString('hex'); }
@@ -152,6 +153,8 @@ function serveStatic(req, res) {
 }
 
 function mapStudentRow(r) {
+  let details = null;
+  try { details = r.details_json ? JSON.parse(r.details_json) : null; } catch { details = null; }
   return {
     id: r.id,
     nom: r.nom,
@@ -164,6 +167,7 @@ function mapStudentRow(r) {
     promotion: r.promotion || '',
     periode: r.periode || '',
     note: Number(r.note || 0),
+    details,
     createdAt: r.created_at ? Date.parse(r.created_at) || Date.now() : Date.now()
   };
 }
@@ -190,7 +194,8 @@ function validateStudentInput(body) {
       annee_scolaire: normalizeText(body.anneeScolaire),
       promotion: normalizeText(body.promotion),
       periode: normalizeText(body.periode),
-      note
+      note,
+      details_json: body.details ? JSON.stringify(body.details).slice(0, 200000) : null
     }
   };
 }
@@ -279,9 +284,9 @@ const server = http.createServer(async (req, res) => {
         if (v.error) return sendJson(res, 400, { error: v.error });
         const id = uid();
         const createdAt = nowIso();
-        db.prepare(`INSERT INTO students (id,owner_id,nom,matricule,sexe,niveau,annee,filiere,annee_scolaire,promotion,periode,note,created_at,updated_at)
-          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
-          .run(id, user.id, v.value.nom, v.value.matricule, v.value.sexe, v.value.niveau, v.value.annee, v.value.filiere, v.value.annee_scolaire, v.value.promotion, v.value.periode, v.value.note, createdAt, createdAt);
+        db.prepare(`INSERT INTO students (id,owner_id,nom,matricule,sexe,niveau,annee,filiere,annee_scolaire,promotion,periode,note,details_json,created_at,updated_at)
+          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+          .run(id, user.id, v.value.nom, v.value.matricule, v.value.sexe, v.value.niveau, v.value.annee, v.value.filiere, v.value.annee_scolaire, v.value.promotion, v.value.periode, v.value.note, v.value.details_json, createdAt, createdAt);
         logActivity(user.id, 'student_create', v.value.nom);
         const row = db.prepare('SELECT * FROM students WHERE id=? AND owner_id=?').get(id, user.id);
         return sendJson(res, 201, { student: mapStudentRow(row) });
@@ -296,8 +301,8 @@ const server = http.createServer(async (req, res) => {
           if (v.error) return sendJson(res, 400, { error: v.error });
           const existing = db.prepare('SELECT id FROM students WHERE id=? AND owner_id=?').get(id, user.id);
           if (!existing) return sendJson(res, 404, { error: 'Étudiant introuvable.' });
-          db.prepare(`UPDATE students SET nom=?,matricule=?,sexe=?,niveau=?,annee=?,filiere=?,annee_scolaire=?,promotion=?,periode=?,note=?,updated_at=? WHERE id=? AND owner_id=?`)
-            .run(v.value.nom, v.value.matricule, v.value.sexe, v.value.niveau, v.value.annee, v.value.filiere, v.value.annee_scolaire, v.value.promotion, v.value.periode, v.value.note, nowIso(), id, user.id);
+          db.prepare(`UPDATE students SET nom=?,matricule=?,sexe=?,niveau=?,annee=?,filiere=?,annee_scolaire=?,promotion=?,periode=?,note=?,details_json=?,updated_at=? WHERE id=? AND owner_id=?`)
+            .run(v.value.nom, v.value.matricule, v.value.sexe, v.value.niveau, v.value.annee, v.value.filiere, v.value.annee_scolaire, v.value.promotion, v.value.periode, v.value.note, v.value.details_json, nowIso(), id, user.id);
           logActivity(user.id, 'student_update', v.value.nom);
           const row = db.prepare('SELECT * FROM students WHERE id=? AND owner_id=?').get(id, user.id);
           return sendJson(res, 200, { student: mapStudentRow(row) });
