@@ -751,6 +751,9 @@ body[data-theme="light"] .user-pill{background:#fff;}
     <div class="section" id="sec-registre">
       <div class="panel-title">Liste des étudiants</div>
       <div class="panel-sub">Liste unique des étudiants inscrits (base d'inscription).</div>
+      <div class="form-actions" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-print-registry">🖨 Imprimer la liste</button>
+      </div>
       <div class="table-wrap" id="registry-table-container"></div>
       <div class="list-footer" id="registry-footer"></div>
     </div>
@@ -913,7 +916,10 @@ body[data-theme="light"] .user-pill{background:#fff;}
         </div>
         <div class="form-group">
           <label>Nom de l'étudiant (pour ajout rapide)</label>
-          <input type="text" id="calc-student-name" placeholder="Ex : Moussa KANTE" />
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="calc-student-name" placeholder="Ex : Moussa KANTE" />
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-pick-student">Étudiant enregistré</button>
+          </div>
         </div>
       </div>
 
@@ -1250,6 +1256,25 @@ body[data-theme="light"] .user-pill{background:#fff;}
     <div class="form-actions">
       <button type="button" class="btn btn-secondary" id="reset-cancel">Annuler</button>
       <button type="button" class="btn btn-danger" id="reset-confirm">Réinitialiser</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal pick registered student -->
+<div class="modal-overlay" id="pick-student-overlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pick-student-title" style="max-width:980px;width:min(980px,96vw);">
+    <h3 id="pick-student-title">Choisir un étudiant enregistré</h3>
+    <p>Sélectionnez un étudiant depuis la liste d'inscription. Utilisez la recherche et les filtres.</p>
+    <div class="filters-row">
+      <input type="text" id="pick-search" placeholder="Rechercher (matricule, nom, prénom...)" style="min-width:240px;">
+      <select id="pick-niveau"><option value="">Tous niveaux</option><option value="Licence">Licence</option><option value="Master">Master</option><option value="Doctorat">Doctorat</option></select>
+      <select id="pick-annee"><option value="">Toutes années</option></select>
+      <select id="pick-filiere"><option value="">Toutes filières</option></select>
+      <select id="pick-annee-scolaire"><option value="">Toutes années scolaires</option></select>
+    </div>
+    <div id="pick-student-list" style="max-height:55vh;overflow:auto;margin-top:10px;"></div>
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" id="pick-student-cancel">Fermer</button>
     </div>
   </div>
 </div>
@@ -1788,6 +1813,7 @@ async function handleLogin(e) {
   let registryEtudiants = [];
   let editingRegistryId = null;
   let regPhotoData = '';
+  let selectedCalcRegistryStudent = null;
 
   // ── UTILITAIRES ──────────────────────────────────────────────────────────
   function uid() {
@@ -2856,12 +2882,17 @@ async function handleLogin(e) {
 
   // ── IMPRESSION / PDF ─────────────────────────────────────────────────────
   function printListe() {
+    printSection('liste');
+  }
+  function printSection(sectionId) {
     applyAppSettings();
-    showSection('liste', document.querySelector('.menu-btn[data-section="liste"]'));
-    // marquer la section liste pour l'impression
+    const menu = document.querySelector(`.menu-btn[data-section="${sectionId}"]`);
+    showSection(sectionId, menu);
     document.querySelectorAll('.section').forEach(s => s.classList.remove('print-active'));
-    document.getElementById('sec-liste').classList.add('print-active');
-    // laisser le temps au DOM de se mettre à jour
+    const sec = document.getElementById('sec-' + sectionId);
+    if (sec) sec.classList.add('print-active');
+    const t = document.getElementById('print-title');
+    if (t) t.textContent = sectionId === 'registre' ? "Liste des étudiants" : "Donnée étudiant";
     setTimeout(() => window.print(), 100);
   }
 
@@ -3072,6 +3103,86 @@ async function handleLogin(e) {
     return Array.from(new Set([...fromSettings, ...fromStudents])).sort((a,b)=>a.localeCompare(b,'fr',{sensitivity:'base'}));
   }
 
+  function openPickStudentModal() {
+    refreshPickStudentFilters();
+    renderPickStudentList();
+    openSimpleModal('pick-student-overlay');
+  }
+  function refreshPickStudentFilters() {
+    const niveau = (document.getElementById('pick-niveau')||{}).value || '';
+    const anneeSel = document.getElementById('pick-annee');
+    const filiereSel = document.getElementById('pick-filiere');
+    const anneeScoSel = document.getElementById('pick-annee-scolaire');
+    const curA = anneeSel ? anneeSel.value : '';
+    const curF = filiereSel ? filiereSel.value : '';
+    const curAS = anneeScoSel ? anneeScoSel.value : '';
+    const base = registryEtudiants.filter(r => !niveau || r.niveau === niveau);
+    if (anneeSel) {
+      const annees = Array.from(new Set(base.map(r=>normalizeText(r.annee)).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
+      anneeSel.innerHTML = '<option value="">Toutes années</option>' + annees.map(a=>`<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+      if (annees.includes(curA)) anneeSel.value = curA;
+    }
+    if (filiereSel) {
+      const filieres = Array.from(new Set(base.map(r=>normalizeText(r.filiere)).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'fr',{sensitivity:'base'}));
+      filiereSel.innerHTML = '<option value="">Toutes filières</option>' + filieres.map(f=>`<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join('');
+      if (filieres.includes(curF)) filiereSel.value = curF;
+    }
+    if (anneeScoSel) {
+      const annees = Array.from(new Set(registryEtudiants.map(r=>normalizeText(r.anneeScolaireInscription)).filter(Boolean))).sort((a,b)=>b.localeCompare(a,'fr',{numeric:true}));
+      anneeScoSel.innerHTML = '<option value="">Toutes années scolaires</option>' + annees.map(a=>`<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+      if (annees.includes(curAS)) anneeScoSel.value = curAS;
+    }
+  }
+  function renderPickStudentList() {
+    const box = document.getElementById('pick-student-list');
+    if (!box) return;
+    const q = normalizeKey((document.getElementById('pick-search')||{}).value || '');
+    const niveau = (document.getElementById('pick-niveau')||{}).value || '';
+    const annee = (document.getElementById('pick-annee')||{}).value || '';
+    const filiere = (document.getElementById('pick-filiere')||{}).value || '';
+    const anneeSco = (document.getElementById('pick-annee-scolaire')||{}).value || '';
+    const list = registryEtudiants.filter(r => {
+      if (niveau && r.niveau !== niveau) return false;
+      if (annee && r.annee !== annee) return false;
+      if (filiere && r.filiere !== filiere) return false;
+      if (anneeSco && r.anneeScolaireInscription !== anneeSco) return false;
+      if (q) {
+        const hay = [r.nom,r.prenom,r.matricule,r.niveau,r.annee,r.filiere,r.anneeScolaireInscription,r.cyclesInscrits].map(normalizeKey).join(' ');
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).sort((a,b)=> (a.nom||'').localeCompare(b.nom||'','fr',{sensitivity:'base'}) || (a.prenom||'').localeCompare(b.prenom||'','fr',{sensitivity:'base'}));
+
+    if (!list.length) { box.innerHTML = '<div class="empty-state"><p>Aucun étudiant trouvé.</p></div>'; return; }
+    box.innerHTML = `<table style="min-width:760px;"><thead><tr><th>Matricule</th><th>Nom</th><th>Prénom</th><th>Niveau</th><th>Année</th><th>Filière</th><th>Année scolaire</th><th></th></tr></thead><tbody>
+      ${list.map(r => `<tr>
+        <td>${escapeHtml(r.matricule||'—')}</td>
+        <td><strong>${escapeHtml(r.nom||'')}</strong></td>
+        <td>${escapeHtml(r.prenom||'—')}</td>
+        <td>${escapeHtml(r.niveau||'—')}</td>
+        <td>${escapeHtml(r.annee||'—')}</td>
+        <td>${escapeHtml(r.filiere||'—')}</td>
+        <td>${escapeHtml(r.anneeScolaireInscription||'—')}</td>
+        <td><button type="button" class="btn btn-primary btn-sm" data-pick-id="${escapeHtml(r.id)}">Choisir</button></td>
+      </tr>`).join('')}
+    </tbody></table>`;
+  }
+  function pickRegistryStudent(id) {
+    const r = registryEtudiants.find(x=>x.id===id);
+    if (!r) return;
+    selectedCalcRegistryStudent = r;
+    const name = normalizeName((r.nom||'') + ' ' + (r.prenom||''));
+    document.getElementById('calc-student-name').value = name;
+    if (r.filiere) {
+      const sel = document.getElementById('calc-filiere');
+      const exists = Array.from(sel.options).some(o=>o.value===r.filiere);
+      if (!exists) { const opt=document.createElement('option'); opt.value=r.filiere; opt.textContent=r.filiere; sel.insertBefore(opt, sel.lastElementChild); }
+      sel.value = r.filiere;
+    }
+    closeSimpleModal('pick-student-overlay');
+    showToast(`Étudiant sélectionné : ${name}`, 'success');
+  }
+
   function refreshCalcFilieres() {
     const sel = document.getElementById('calc-filiere');
     if (!sel) return;
@@ -3220,17 +3331,18 @@ async function handleLogin(e) {
   }
 
   function openCalcAddModal() {
-    const nom = normalizeName(document.getElementById('calc-student-name').value);
-    const filiere = document.getElementById('calc-filiere').value === '__AUTRE__' ? '' : document.getElementById('calc-filiere').value;
+    const selStu = selectedCalcRegistryStudent;
+    const nom = normalizeName(document.getElementById('calc-student-name').value) || (selStu ? normalizeName((selStu.nom||'') + ' ' + (selStu.prenom||'')) : '');
+    const filiere = document.getElementById('calc-filiere').value === '__AUTRE__' ? (selStu?.filiere||'') : (document.getElementById('calc-filiere').value || selStu?.filiere || '');
     const periodeType = document.getElementById('calc-periode-type').value;
     const periodeVal = document.getElementById('calc-periode').value;
     document.getElementById('calc-add-nom').value = nom;
-    document.getElementById('calc-add-matricule').value = '';
+    document.getElementById('calc-add-matricule').value = selStu?.matricule || '';
     document.getElementById('calc-add-sexe').value = '';
-    document.getElementById('calc-add-niveau').value = '';
-    refreshCalcAddAnnees('');
+    document.getElementById('calc-add-niveau').value = selStu?.niveau || '';
+    refreshCalcAddAnnees(selStu?.annee || '');
     document.getElementById('calc-add-filiere').value = filiere || '';
-    document.getElementById('calc-add-annee-scolaire').value = (window.appSettings && window.appSettings.anneeScolaireDefaut) || '';
+    document.getElementById('calc-add-annee-scolaire').value = selStu?.anneeScolaireInscription || (window.appSettings && window.appSettings.anneeScolaireDefaut) || '';
     document.getElementById('calc-add-promotion').value = '';
     const calcAddType = document.getElementById('calc-add-periode-type');
     const calcAddVal = document.getElementById('calc-add-periode-valeur');
@@ -3959,6 +4071,25 @@ async function handleLogin(e) {
     if (btnBullGen) btnBullGen.addEventListener('click', generateBulletinPreview);
     const btnBullPrint = document.getElementById('btn-bull-print');
     if (btnBullPrint) btnBullPrint.addEventListener('click', printBulletin);
+
+    // Picker étudiant enregistré (calcul des notes)
+    const btnPick = document.getElementById('btn-pick-student');
+    if (btnPick) btnPick.addEventListener('click', openPickStudentModal);
+    const pickCancel = document.getElementById('pick-student-cancel');
+    if (pickCancel) pickCancel.addEventListener('click', ()=>closeSimpleModal('pick-student-overlay'));
+    const pickOverlay = document.getElementById('pick-student-overlay');
+    if (pickOverlay) pickOverlay.addEventListener('click', (e)=>{ if(e.target.id==='pick-student-overlay') closeSimpleModal('pick-student-overlay'); });
+    ['pick-search','pick-niveau','pick-annee','pick-filiere','pick-annee-scolaire'].forEach(id=>{
+      const el=document.getElementById(id); if(!el) return;
+      const evt = id==='pick-search' ? 'input' : 'change';
+      el.addEventListener(evt, ()=>{ if(id==='pick-niveau') refreshPickStudentFilters(); renderPickStudentList(); });
+    });
+    const pickList = document.getElementById('pick-student-list');
+    if (pickList) pickList.addEventListener('click', (e)=>{
+      const btn = e.target.closest('[data-pick-id]');
+      if (!btn) return;
+      pickRegistryStudent(btn.getAttribute('data-pick-id'));
+    });
     document.getElementById('calc-add-niveau').addEventListener('change', () => refreshCalcAddAnnees(''));
     document.getElementById('calc-filiere').addEventListener('change', () => {
       const v = document.getElementById('calc-filiere').value;
@@ -4024,6 +4155,8 @@ async function handleLogin(e) {
     document.getElementById('btn-export').addEventListener('click', exportCSV);
     document.getElementById('btn-import').addEventListener('click', openImportModal);
     document.getElementById('btn-print').addEventListener('click', printListe);
+    const btnPrintReg = document.getElementById('btn-print-registry');
+    if (btnPrintReg) btnPrintReg.addEventListener('click', () => printSection('registre'));
     const btnClear = document.getElementById('btn-clear');
     if (btnClear) btnClear.addEventListener('click', clearAll);
 
