@@ -79,6 +79,9 @@ ensureColumn('student_registry', 'prenom', "TEXT");
 ensureColumn('student_registry', 'photo', "TEXT");
 ensureColumn('students', 'photo', "TEXT");
 
+ensureColumn('users', 'security_question', "TEXT");
+ensureColumn('users', 'security_answer_hash', "TEXT");
+
 function nowIso() { return new Date().toISOString(); }
 function uid() { return crypto.randomBytes(16).toString('hex'); }
 function normalizeEmail(email) { return String(email || '').trim().toLowerCase(); }
@@ -278,14 +281,18 @@ const server = http.createServer(async (req, res) => {
       const name = normalizeName(body.name);
       const email = normalizeEmail(body.email);
       const password = String(body.password || '');
+      const securityQuestion = normalizeText(body.securityQuestion);
+      const securityAnswer = normalizeText(body.securityAnswer).toLowerCase();
       if (!name || name.length < 2) return sendJson(res, 400, { error: 'Nom invalide.' });
       if (!isValidEmail(email)) return sendJson(res, 400, { error: 'Adresse e-mail invalide.' });
       if (password.length < 6) return sendJson(res, 400, { error: 'Le mot de passe doit contenir au moins 6 caractères.' });
+      if (!securityQuestion || securityQuestion.length < 5) return sendJson(res, 400, { error: 'Veuillez choisir ou saisir une question de sécurité.' });
+      if (!securityAnswer || securityAnswer.length < 2) return sendJson(res, 400, { error: 'Veuillez saisir la réponse de sécurité.' });
       const exists = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
       if (exists) return sendJson(res, 409, { error: 'Un compte existe déjà avec cet e-mail.' });
       const id = uid();
-      db.prepare('INSERT INTO users (id,name,email,password_hash,role,banned,created_at) VALUES (?,?,?,?,?,?,?)')
-        .run(id, name, email, hashPassword(password), 'user', 0, nowIso());
+      db.prepare('INSERT INTO users (id,name,email,password_hash,role,banned,created_at,security_question,security_answer_hash) VALUES (?,?,?,?,?,?,?,?,?)')
+        .run(id, name, email, hashPassword(password), 'user', 0, nowIso(), securityQuestion, hashPassword(securityAnswer));
       const token = uid() + uid();
       db.prepare('INSERT INTO sessions (token,user_id,created_at) VALUES (?,?,?)').run(token, id, nowIso());
       setSessionCookie(res, token);
@@ -320,6 +327,43 @@ const server = http.createServer(async (req, res) => {
       if (!user) return sendJson(res, 401, { error: 'Non connecté.' });
       if (user.banned) { clearSessionCookie(res); return sendJson(res, 403, { error: 'Compte banni.' }); }
       return sendJson(res, 200, { user: publicUser(user) });
+    }
+
+    if (method === 'GET' && pathname === '/api/auth/security-question') {
+      const email = normalizeEmail(url.searchParams.get('email'));
+      if (!isValidEmail(email)) return sendJson(res, 400, { error: 'Adresse e-mail invalide.' });
+      const user = db.prepare('SELECT security_question FROM users WHERE email = ?').get(email);
+      if (!user || !user.security_question) return sendJson(res, 404, { error: 'Aucune question de sécurité trouvée pour ce compte.' });
+      return sendJson(res, 200, { question: user.security_question });
+    }
+
+    if (method === 'POST' && pathname === '/api/auth/reset-password') {
+      const body = await getBody(req);
+      const email = normalizeEmail(body.email);
+      const answer = normalizeText(body.securityAnswer).toLowerCase();
+      const newPassword = String(body.newPassword || '');
+      if (!isValidEmail(email)) return sendJson(res, 400, { error: 'Adresse e-mail invalide.' });
+      if (!answer) return sendJson(res, 400, { error: 'Réponse de sécurité requise.' });
+      if (newPassword.length < 6) return sendJson(res, 400, { error: 'Le nouveau mot de passe doit contenir au moins 6 caractères.' });
+      const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+      if (!user || !user.security_answer_hash) return sendJson(res, 400, { error: 'Impossible de réinitialiser ce compte.' });
+      if (!verifyPassword(answer, user.security_answer_hash)) return sendJson(res, 401, { error: 'Réponse de sécurité incorrecte.' });
+      db.prepare('UPDATE users SET password_hash=? WHERE id=?').run(hashPassword(newPassword), user.id);
+      db.prepare('DELETE FROM sessions WHERE user_id=?').run(user.id);
+      logActivity(user.id, 'password_reset', email);
+      return sendJson(res, 200, { ok: true });
+    }
+
+    if (method === 'POST' && pathname === '/api/me/reset-app') {
+      const user = getAuthUser(req);
+      if (!user) return sendJson(res, 401, { error: 'Non connecté.' });
+      const body = await getBody(req);
+      const password = String(body.password || '');
+      if (!verifyPassword(password, user.password_hash)) return sendJson(res, 401, { error: 'Mot de passe incorrect.' });
+      db.prepare('DELETE FROM students WHERE owner_id=?').run(user.id);
+      db.prepare('DELETE FROM student_registry WHERE owner_id=?').run(user.id);
+      logActivity(user.id, 'reset_app', user.email);
+      return sendJson(res, 200, { ok: true });
     }
 
     if (method === 'POST' && pathname === '/api/me/password') {

@@ -498,6 +498,9 @@ body[data-theme="light"] .user-pill{background:#fff;}
       <div class="form-actions">
         <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Se connecter</button>
       </div>
+      <div style="margin-top:10px;text-align:center;">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-forgot-password">Mot de passe oublié ?</button>
+      </div>
       <div class="error-msg" id="err-login-global" style="margin-top:10px;"></div>
       <p class="auth-note">Compte administrateur (développeur) : <strong>admin@cfp-stat.ml</strong> / <strong>Admin@2026</strong> (modifiable côté serveur via <code>server.js</code> ou variables d’environnement).</p>
     </form>
@@ -523,6 +526,25 @@ body[data-theme="light"] .user-pill{background:#fff;}
         <input type="password" id="reg-password2" placeholder="Répétez le mot de passe" autocomplete="new-password" />
         <div class="error-msg" id="err-reg-password2"></div>
       </div>
+      <div class="form-group">
+        <label for="reg-security-question">Question de sécurité</label>
+        <select id="reg-security-question">
+          <option value="">— Choisir une question —</option>
+          <option value="Quel est le nom de votre école primaire ?">Quel est le nom de votre école primaire ?</option>
+          <option value="Quel est le nom de votre mère ?">Quel est le nom de votre mère ?</option>
+          <option value="Quel est votre plat préféré ?">Quel est votre plat préféré ?</option>
+          <option value="Quel est le nom de votre ville de naissance ?">Quel est le nom de votre ville de naissance ?</option>
+          <option value="Quel est le nom de votre meilleur ami d'enfance ?">Quel est le nom de votre meilleur ami d'enfance ?</option>
+          <option value="__custom__">Autre (écrire ma propre question)</option>
+        </select>
+        <input type="text" id="reg-security-question-custom" placeholder="Écrivez votre question" style="display:none;margin-top:8px;" maxlength="120">
+        <div class="error-msg" id="err-reg-security-question"></div>
+      </div>
+      <div class="form-group">
+        <label for="reg-security-answer">Réponse de sécurité</label>
+        <input type="text" id="reg-security-answer" placeholder="Votre réponse (à retenir)" maxlength="120" />
+        <div class="error-msg" id="err-reg-security-answer"></div>
+      </div>
       <div class="form-actions">
         <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Créer mon compte</button>
       </div>
@@ -547,7 +569,6 @@ body[data-theme="light"] .user-pill{background:#fff;}
     <button class="btn btn-secondary btn-sm" id="btn-import" title="Importer un fichier CSV">⬆ Importer CSV</button>
     <button class="btn btn-secondary btn-sm" id="btn-export" title="Exporter la liste en CSV">⬇ Exporter CSV</button>
     <button class="btn btn-secondary btn-sm" id="btn-print" title="Imprimer ou exporter en PDF">🖨 Imprimer / PDF</button>
-    <button class="btn btn-danger btn-sm" id="btn-clear" title="Supprimer tous les étudiants">🗑 Tout effacer</button>
     <button class="btn btn-secondary btn-sm" id="btn-theme" title="Changer le thème">🌙 Thème</button>
     <button class="btn btn-secondary btn-sm" id="btn-logout" title="Se déconnecter">🚪 Déconnexion</button>
   </div>
@@ -1041,6 +1062,31 @@ body[data-theme="light"] .user-pill{background:#fff;}
       <div class="form-actions">
         <button type="button" class="btn btn-secondary" id="btn-change-password">Changer le mot de passe</button>
       </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;">
+      <div class="panel-title" style="font-size:1rem;">Sécurité biométrique (optionnel)</div>
+      <div class="panel-sub" style="margin-bottom:10px;">Choisissez une méthode sur cet appareil. La biométrie utilise la sécurité de votre appareil (empreinte / Face ID / Windows Hello) si disponible.</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Méthode</label>
+          <select id="security-method">
+            <option value="none">Aucune</option>
+            <option value="biometric">Empreinte digitale / Reconnaissance faciale (appareil)</option>
+          </select>
+        </div>
+        <div class="form-group" style="display:flex;align-items:flex-end;gap:8px;">
+          <button type="button" class="btn btn-secondary" id="btn-enable-biometric">Activer / Tester</button>
+          <button type="button" class="btn btn-secondary" id="btn-disable-biometric">Désactiver</button>
+        </div>
+      </div>
+      <p class="hint" id="biometric-status">Statut biométrie : non configurée.</p>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;">
+      <div class="panel-title" style="font-size:1rem;color:var(--red);">Zone dangereuse</div>
+      <div class="panel-sub" style="margin-bottom:10px;">Réinitialise les données de l'application (liste étudiants + données/notes) pour ce compte. Action protégée par mot de passe.</div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-danger" id="btn-reset-app">Réinitialiser l'application</button>
+      </div>
     </div>
 
     <!-- SECTION 5 : Admin -->
@@ -1164,6 +1210,41 @@ body[data-theme="light"] .user-pill{background:#fff;}
     <div class="form-actions">
       <button type="button" class="btn btn-secondary" id="history-close">Fermer</button>
       <button type="button" class="btn btn-primary" id="history-print">Imprimer le bulletin</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal reset app -->
+<div class="modal-overlay" id="reset-overlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+    <h3 id="reset-title">Réinitialiser l'application</h3>
+    <p>Cette action supprimera les données de votre compte (liste d'étudiants et données de notes). Entrez votre mot de passe pour confirmer.</p>
+    <div class="form-group" style="margin-top:10px;">
+      <label for="reset-password">Mot de passe</label>
+      <input type="password" id="reset-password" autocomplete="current-password" placeholder="Votre mot de passe">
+    </div>
+    <div class="error-msg" id="err-reset" style="margin-top:8px;"></div>
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" id="reset-cancel">Annuler</button>
+      <button type="button" class="btn btn-danger" id="reset-confirm">Réinitialiser</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal forgot password -->
+<div class="modal-overlay" id="forgot-overlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="forgot-title">
+    <h3 id="forgot-title">Réinitialiser le mot de passe</h3>
+    <p>Entrez votre e-mail, répondez à la question de sécurité, puis choisissez un nouveau mot de passe.</p>
+    <div class="form-group"><label for="forgot-email">E-mail</label><input type="text" id="forgot-email" placeholder="votre@email.com"></div>
+    <div class="form-actions" style="margin-top:0;margin-bottom:10px;"><button type="button" class="btn btn-secondary btn-sm" id="forgot-load-question">Afficher la question</button></div>
+    <div class="form-group"><label>Question de sécurité</label><input type="text" id="forgot-question" disabled placeholder="La question s'affichera ici"></div>
+    <div class="form-group"><label for="forgot-answer">Réponse</label><input type="text" id="forgot-answer" placeholder="Votre réponse"></div>
+    <div class="form-group"><label for="forgot-new-password">Nouveau mot de passe</label><input type="password" id="forgot-new-password" placeholder="Au moins 6 caractères"></div>
+    <div class="error-msg" id="err-forgot" style="margin-top:8px;"></div>
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" id="forgot-cancel">Annuler</button>
+      <button type="button" class="btn btn-primary" id="forgot-confirm">Réinitialiser</button>
     </div>
   </div>
 </div>
@@ -1408,6 +1489,66 @@ body[data-theme="light"] .user-pill{background:#fff;}
     return data;
   }
 
+  function openSimpleModal(id) { const o = document.getElementById(id); if(o){ o.classList.add('show'); o.setAttribute('aria-hidden','false'); } }
+  function closeSimpleModal(id) { const o = document.getElementById(id); if(o){ o.classList.remove('show'); o.setAttribute('aria-hidden','true'); } }
+
+  // Biométrie (WebAuthn locale - appareil)
+  function biometricStorageKey() { return 'bio_cred_' + ((currentUser && currentUser.id) || 'anon'); }
+  function updateBiometricStatus() {
+    const el = document.getElementById('biometric-status');
+    const method = localStorage.getItem('security_method_' + ((currentUser&&currentUser.id)||'anon')) || 'none';
+    const hasCred = !!localStorage.getItem(biometricStorageKey());
+    const sel = document.getElementById('security-method'); if (sel) sel.value = method;
+    if (el) el.textContent = hasCred && method==='biometric' ? 'Statut biométrie : activée sur cet appareil.' : 'Statut biométrie : non configurée.';
+  }
+  async function enableBiometric() {
+    try {
+      if (!window.PublicKeyCredential || !navigator.credentials) { showToast("Biométrie non supportée sur cet appareil/navigateur.", 'error'); return; }
+      const challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
+      const userId = new Uint8Array(16); crypto.getRandomValues(userId);
+      const cred = await navigator.credentials.create({
+        publicKey: {
+          challenge,
+          rp: { name: 'Gestionnaire Étudiants' },
+          user: { id: userId, name: (currentUser&&currentUser.email)||'utilisateur', displayName: (currentUser&&currentUser.name)||'Utilisateur' },
+          pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type:'public-key', alg:-257 }],
+          authenticatorSelection: { userVerification: 'preferred' },
+          timeout: 60000
+        }
+      });
+      if (!cred) throw new Error('Aucune crédential créée');
+      const rawId = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+      localStorage.setItem(biometricStorageKey(), rawId);
+      localStorage.setItem('security_method_' + ((currentUser&&currentUser.id)||'anon'), 'biometric');
+      updateBiometricStatus();
+      showToast('Biométrie activée sur cet appareil.', 'success');
+    } catch (err) {
+      console.warn(err);
+      showToast("Impossible d'activer la biométrie sur cet appareil.", 'error');
+    }
+  }
+  async function disableBiometric() {
+    localStorage.removeItem(biometricStorageKey());
+    localStorage.setItem('security_method_' + ((currentUser&&currentUser.id)||'anon'), 'none');
+    updateBiometricStatus();
+    showToast('Biométrie désactivée.', 'success');
+  }
+  async function verifyBiometricIfEnabled() {
+    const method = localStorage.getItem('security_method_' + ((currentUser&&currentUser.id)||'anon')) || 'none';
+    const credIdB64 = localStorage.getItem(biometricStorageKey());
+    if (method !== 'biometric' || !credIdB64) return true;
+    if (!window.PublicKeyCredential || !navigator.credentials) return true;
+    try {
+      const raw = Uint8Array.from(atob(credIdB64), c => c.charCodeAt(0));
+      const challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
+      await navigator.credentials.get({ publicKey: { challenge, allowCredentials: [{ type:'public-key', id: raw }], userVerification: 'preferred', timeout: 60000 } });
+      return true;
+    } catch (err) {
+      showToast('Vérification biométrique échouée/annulée.', 'error');
+      return false;
+    }
+  }
+
   function showAuthError(id, message) {
     const el = document.getElementById(id);
     if (!el) return;
@@ -1415,7 +1556,7 @@ body[data-theme="light"] .user-pill{background:#fff;}
     el.classList.toggle('show', Boolean(message));
   }
   function clearAuthErrors() {
-    ['err-login-email','err-login-password','err-login-global','err-reg-name','err-reg-email','err-reg-password','err-reg-password2','err-register-global']
+    ['err-login-email','err-login-password','err-login-global','err-reg-name','err-reg-email','err-reg-password','err-reg-password2','err-reg-security-question','err-reg-security-answer','err-register-global','err-forgot','err-reset']
       .forEach(id => showAuthError(id, ''));
   }
   function setAuthTab(tab) {
@@ -1427,23 +1568,29 @@ body[data-theme="light"] .user-pill{background:#fff;}
     clearAuthErrors();
   }
 
-  async function handleRegister(e) {
+    async function handleRegister(e) {
     e.preventDefault();
     clearAuthErrors();
     const name = normalizeName(document.getElementById('reg-name').value);
     const email = normalizeEmail(document.getElementById('reg-email').value);
     const password = String(document.getElementById('reg-password').value || '');
     const password2 = String(document.getElementById('reg-password2').value || '');
+    const qSel = (document.getElementById('reg-security-question')||{}).value || '';
+    const securityQuestion = qSel === '__custom__' ? normalizeText((document.getElementById('reg-security-question-custom')||{}).value || '') : normalizeText(qSel);
+    const securityAnswer = normalizeText((document.getElementById('reg-security-answer')||{}).value || '');
     let ok = true;
     if (!name || name.length < 2) { showAuthError('err-reg-name', 'Veuillez entrer un nom valide.'); ok = false; }
     if (!isValidEmail(email)) { showAuthError('err-reg-email', 'Adresse e-mail invalide.'); ok = false; }
     if (password.length < 6) { showAuthError('err-reg-password', 'Le mot de passe doit contenir au moins 6 caractères.'); ok = false; }
     if (password !== password2) { showAuthError('err-reg-password2', 'Les mots de passe ne correspondent pas.'); ok = false; }
+    if (!securityQuestion || securityQuestion.length < 5) { showAuthError('err-reg-security-question', 'Choisissez ou saisissez une question de sécurité.'); ok = false; }
+    if (!securityAnswer || securityAnswer.length < 2) { showAuthError('err-reg-security-answer', 'Saisissez une réponse de sécurité.'); ok = false; }
     if (!ok) return;
     try {
-      const data = await api('/api/register', { method: 'POST', body: JSON.stringify({ name, email, password }) });
+      const data = await api('/api/register', { method: 'POST', body: JSON.stringify({ name, email, password, securityQuestion, securityAnswer }) });
       currentUser = data.user;
       document.getElementById('register-form').reset();
+      const customQ = document.getElementById('reg-security-question-custom'); if (customQ) customQ.style.display = 'none';
       showToast('✅ Compte créé avec succès.', 'success');
       await completeLogin(currentUser);
     } catch (err) {
@@ -1451,7 +1598,7 @@ body[data-theme="light"] .user-pill{background:#fff;}
     }
   }
 
-  async function handleLogin(e) {
+async function handleLogin(e) {
     e.preventDefault();
     clearAuthErrors();
     const email = normalizeEmail(document.getElementById('login-email').value);
@@ -1496,6 +1643,11 @@ body[data-theme="light"] .user-pill{background:#fff;}
   async function completeLogin(user) {
     currentUser = user;
     if (!currentUser) return false;
+    const bioOk = await verifyBiometricIfEnabled();
+    if (!bioOk) {
+      await logout();
+      return false;
+    }
     document.getElementById('current-user-name').textContent = (currentUser.role === 'admin' ? 'Admin: ' : '') + (currentUser.name || currentUser.email);
     document.body.classList.toggle('is-admin', currentUser.role === 'admin');
     document.getElementById('auth-screen').classList.add('hidden');
@@ -1510,6 +1662,7 @@ body[data-theme="light"] .user-pill{background:#fff;}
     updateStats();
     renderCurrentSection();
     renderRegistry();
+    updateBiometricStatus();
     if (currentUser.role === 'admin') await renderAdminUsers();
     return true;
   }
@@ -3573,6 +3726,73 @@ body[data-theme="light"] .user-pill{background:#fff;}
     document.getElementById('tab-register').addEventListener('click', () => setAuthTab('register'));
     document.getElementById('login-form').addEventListener('submit', handleLogin);
     document.getElementById('register-form').addEventListener('submit', handleRegister);
+
+    // Question sécurité (création compte)
+    const regQ = document.getElementById('reg-security-question');
+    if (regQ) regQ.addEventListener('change', () => {
+      const custom = document.getElementById('reg-security-question-custom');
+      if (custom) custom.style.display = regQ.value === '__custom__' ? 'block' : 'none';
+    });
+
+    // Mot de passe oublié
+    const btnForgot = document.getElementById('btn-forgot-password');
+    if (btnForgot) btnForgot.addEventListener('click', () => {
+      clearAuthErrors();
+      document.getElementById('forgot-email').value = (document.getElementById('login-email')||{}).value || '';
+      document.getElementById('forgot-question').value = '';
+      document.getElementById('forgot-answer').value = '';
+      document.getElementById('forgot-new-password').value = '';
+      openSimpleModal('forgot-overlay');
+    });
+    document.getElementById('forgot-cancel').addEventListener('click', () => closeSimpleModal('forgot-overlay'));
+    document.getElementById('forgot-overlay').addEventListener('click', (e)=>{ if(e.target.id==='forgot-overlay') closeSimpleModal('forgot-overlay'); });
+    document.getElementById('forgot-load-question').addEventListener('click', async () => {
+      showAuthError('err-forgot','');
+      try {
+        const email = normalizeEmail(document.getElementById('forgot-email').value);
+        const data = await api('/api/auth/security-question?email=' + encodeURIComponent(email), { method:'GET' });
+        document.getElementById('forgot-question').value = data.question || '';
+      } catch(err) { showAuthError('err-forgot', err.message || 'Question introuvable.'); }
+    });
+    document.getElementById('forgot-confirm').addEventListener('click', async () => {
+      showAuthError('err-forgot','');
+      try {
+        const email = normalizeEmail(document.getElementById('forgot-email').value);
+        const securityAnswer = normalizeText(document.getElementById('forgot-answer').value);
+        const newPassword = String(document.getElementById('forgot-new-password').value || '');
+        await api('/api/auth/reset-password', { method:'POST', body: JSON.stringify({ email, securityAnswer, newPassword }) });
+        closeSimpleModal('forgot-overlay');
+        showToast('Mot de passe réinitialisé. Connectez-vous.', 'success');
+        setAuthTab('login');
+      } catch(err) { showAuthError('err-forgot', err.message || 'Réinitialisation impossible.'); }
+    });
+
+    // Reset app (protégé par mot de passe)
+    const btnResetApp = document.getElementById('btn-reset-app');
+    if (btnResetApp) btnResetApp.addEventListener('click', () => {
+      showAuthError('err-reset','');
+      document.getElementById('reset-password').value = '';
+      openSimpleModal('reset-overlay');
+    });
+    document.getElementById('reset-cancel').addEventListener('click', ()=>closeSimpleModal('reset-overlay'));
+    document.getElementById('reset-overlay').addEventListener('click', (e)=>{ if(e.target.id==='reset-overlay') closeSimpleModal('reset-overlay'); });
+    document.getElementById('reset-confirm').addEventListener('click', async () => {
+      showAuthError('err-reset','');
+      try {
+        const password = String(document.getElementById('reset-password').value || '');
+        await api('/api/me/reset-app', { method:'POST', body: JSON.stringify({ password }) });
+        etudiants = [];
+        registryEtudiants = [];
+        updateStats(); refreshFilterOptions(); renderCurrentSection(); renderRegistry();
+        closeSimpleModal('reset-overlay');
+        showToast('Application réinitialisée pour ce compte.', 'success');
+      } catch(err) { showAuthError('err-reset', err.message || 'Mot de passe incorrect.'); }
+    });
+
+    // Biométrie (WebAuthn - appareil)
+    document.getElementById('btn-enable-biometric').addEventListener('click', enableBiometric);
+    document.getElementById('btn-disable-biometric').addEventListener('click', disableBiometric);
+    updateBiometricStatus();
     // Thème
     function applyTheme(theme) {
       const t = theme === 'light' ? 'light' : 'dark';
@@ -3769,7 +3989,8 @@ body[data-theme="light"] .user-pill{background:#fff;}
     document.getElementById('btn-export').addEventListener('click', exportCSV);
     document.getElementById('btn-import').addEventListener('click', openImportModal);
     document.getElementById('btn-print').addEventListener('click', printListe);
-    document.getElementById('btn-clear').addEventListener('click', clearAll);
+    const btnClear = document.getElementById('btn-clear');
+    if (btnClear) btnClear.addEventListener('click', clearAll);
 
     // Modal confirmation
     document.getElementById('modal-cancel').addEventListener('click', closeModal);
