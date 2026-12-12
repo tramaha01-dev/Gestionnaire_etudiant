@@ -461,6 +461,12 @@ body[data-theme="light"] .user-pill{background:#fff;}
 .avatar-initials{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:.8rem;}
 @media (max-width: 900px){ .wrapper{grid-template-columns:1fr;} .sidebar{position:static;} header{flex-wrap:wrap;gap:10px;} }
 
+@media print {
+  body.print-show-photos #sec-registre.print-active .photo-col { display: table-cell !important; }
+  body.print-show-photos #sec-registre.print-active img.student-photo { display: inline-block !important; width:36px !important; height:36px !important; }
+  body.print-show-photos #sec-registre.print-active .avatar-initials.student-photo { display: inline-flex !important; width:36px !important; height:36px !important; }
+}
+
 </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1073,6 +1079,13 @@ body[data-theme="light"] .user-pill{background:#fff;}
             <option value="no">Masquer</option>
           </select>
         </div>
+        <div class="form-group">
+          <label>Photos sur la liste des étudiants imprimée</label>
+          <select id="print-show-photos">
+            <option value="no">Masquer</option>
+            <option value="yes">Afficher</option>
+          </select>
+        </div>
       </div>
 
       <div class="form-actions">
@@ -1184,78 +1197,34 @@ body[data-theme="light"] .user-pill{background:#fff;}
 
 <!-- Modal ajout depuis calcul -->
 <div class="modal-overlay" id="calc-add-overlay" aria-hidden="true">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="calc-add-title" style="max-width:620px;">
-    <h3 id="calc-add-title">Ajouter l'étudiant à la liste</h3>
-    <p>Complétez les informations manquantes avant d'ajouter cet étudiant.</p>
-    <div class="form-row">
-      <div class="form-group"><label>Nom</label><input type="text" id="calc-add-nom"></div>
-      <div class="form-group"><label>Matricule (optionnel)</label><input type="text" id="calc-add-matricule"></div>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="calc-add-title">
+    <h3 id="calc-add-title">Enregistrer la note</h3>
+    <p>Confirmez l'enregistrement de la note pour l'étudiant sélectionné.</p>
+    <div class="form-group">
+      <label>Étudiant</label>
+      <input type="text" id="calc-add-nom" disabled>
     </div>
-    <div class="form-row">
-      <div class="form-group"><label>Sexe (optionnel)</label>
-        <select id="calc-add-sexe"><option value="">— Non précisé —</option><option value="M">Masculin</option><option value="F">Féminin</option></select>
-      </div>
-      <div class="form-group"><label>Niveau</label>
-        <select id="calc-add-niveau"><option value="">— Sélectionner —</option><option value="Licence">Licence</option><option value="Master">Master</option><option value="Doctorat">Doctorat</option></select>
-      </div>
+    <div class="form-group">
+      <label>Note générale</label>
+      <input type="text" id="calc-add-note" disabled>
     </div>
-    <div class="form-row">
-      <div class="form-group"><label>Année</label><select id="calc-add-annee"></select></div>
-      <div class="form-group"><label>Filière</label><input type="text" id="calc-add-filiere" placeholder="Filière"></div>
+
+    <div style="display:none">
+      <input type="text" id="calc-add-matricule">
+      <select id="calc-add-sexe"><option value=""></option><option value="M">M</option><option value="F">F</option></select>
+      <select id="calc-add-niveau"><option value=""></option><option value="Licence">Licence</option><option value="Master">Master</option><option value="Doctorat">Doctorat</option></select>
+      <select id="calc-add-annee"></select>
+      <input type="text" id="calc-add-filiere">
+      <input type="text" id="calc-add-annee-scolaire">
+      <input type="text" id="calc-add-promotion">
+      <select id="calc-add-periode-type"><option value="Semestre">Semestre</option><option value="Trimestre">Trimestre</option></select>
+      <select id="calc-add-periode-valeur"></select>
     </div>
-    <div class="form-row">
-      <div class="form-group"><label>Année scolaire</label><input type="text" id="calc-add-annee-scolaire" placeholder="Ex: 2025-2026"></div>
-      <div class="form-group"><label>Promotion</label><input type="text" id="calc-add-promotion" placeholder="Ex: Licence 1 - Promo A"></div>
-    </div>
-    <div class="form-row">
-      <div class="form-group"><label>Type de période</label>
-        <select id="calc-add-periode-type">
-          <option value="Semestre">Semestre</option>
-          <option value="Trimestre">Trimestre</option>
-        </select>
-      </div>
-      <div class="form-group"><label>Période</label>
-        <select id="calc-add-periode-valeur"></select>
-      </div>
-    </div>
-    <div class="form-row">
-      <div class="form-group"><label>Note générale</label><input type="text" id="calc-add-note" disabled></div>
-      <div class="form-group"></div>
-    </div>
+
     <div class="error-msg" id="err-calc-add" style="margin-top:8px;"></div>
     <div class="form-actions">
       <button type="button" class="btn btn-secondary" id="calc-add-cancel">Annuler</button>
-      <button type="button" class="btn btn-primary" id="calc-add-confirm">Ajouter</button>
-    </div>
-  </div>
-</div>
-
-<!-- Modal historique / bulletin -->
-<div class="modal-overlay" id="history-overlay" aria-hidden="true">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="history-title" style="max-width:980px;width:min(980px,96vw);">
-    <h3 id="history-title">Historique / Bulletin de l'étudiant</h3>
-    <p id="history-sub" style="margin-bottom:10px;"></p>
-    <div id="history-content" style="max-height:65vh;overflow:auto;"></div>
-    <div class="form-actions">
-      <button type="button" class="btn btn-secondary" id="history-close">Fermer</button>
-      <button type="button" class="btn btn-primary" id="history-print">Imprimer le bulletin</button>
-    </div>
-  </div>
-</div>
-
-<!-- Modal reset app -->
-<div class="modal-overlay" id="reset-overlay" aria-hidden="true">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reset-title">
-    <h3 id="reset-title">Réinitialiser l'application</h3>
-    <p>Cette action supprimera les données de votre compte (liste d'étudiants et données de notes). Entrez votre mot de passe pour confirmer.</p>
-    <div class="form-group" style="margin-top:10px;">
-      <label for="reset-password">Mot de passe</label>
-      <input type="password" id="reset-password" autocomplete="current-password" placeholder="Votre mot de passe">
-    </div>
-    <div class="error-msg" id="err-reset" style="margin-top:8px;"></div>
-    <div class="form-actions">
-      <button type="button" class="btn btn-secondary" id="reset-cancel">Annuler</button>
-      <button type="button" class="btn btn-danger" id="reset-confirm">Réinitialiser</button>
+      <button type="button" class="btn btn-primary" id="calc-add-confirm">Enregistrer</button>
     </div>
   </div>
 </div>
@@ -1491,6 +1460,7 @@ body[data-theme="light"] .user-pill{background:#fff;}
     document.getElementById('print-watermark').value = p.watermark || '';
     document.getElementById('print-watermark-opacity').value = p.watermarkOpacity || '0.1';
     document.getElementById('print-show-numbering').value = p.showNumbering || 'yes';
+    const psp = document.getElementById('print-show-photos'); if (psp) psp.value = p.showPhotos || 'no';
     applyAppSettings();
   }
 
@@ -1506,7 +1476,8 @@ body[data-theme="light"] .user-pill{background:#fff;}
       border: document.getElementById('print-border').value || 'none',
       watermark: normalizeText(document.getElementById('print-watermark').value),
       watermarkOpacity: document.getElementById('print-watermark-opacity').value || '0.1',
-      showNumbering: document.getElementById('print-show-numbering').value || 'yes'
+      showNumbering: document.getElementById('print-show-numbering').value || 'yes',
+      showPhotos: (document.getElementById('print-show-photos')||{}).value || 'no'
     };
     window.appSettings = { ...window.appSettings, etablissement: etab, anneeScolaireDefaut, filieres, print, setupDone: true };
     saveAppSettings();
@@ -2313,11 +2284,10 @@ async function handleLogin(e) {
       } else {
         const saved = await apiCreateRegistry(payload);
         registryEtudiants.unshift(saved);
-        showToast(`✅ ${nom} ${prenom} ajouté à la liste.`, 'success');
+        showToast(`✅ ${nom} ${prenom} ajouté. Vous pouvez continuer la saisie.`, 'success');
       }
       resetRegistryForm();
       renderRegistry();
-      showSection('registre', document.querySelector('.menu-btn[data-section="registre"]'));
     } catch (err) {
       showToast(err.message || "Erreur lors de l'enregistrement.", 'error');
     }
@@ -2891,8 +2861,23 @@ async function handleLogin(e) {
     document.querySelectorAll('.section').forEach(s => s.classList.remove('print-active'));
     const sec = document.getElementById('sec-' + sectionId);
     if (sec) sec.classList.add('print-active');
+    const showPhotos = (window.appSettings?.print?.showPhotos === 'yes') && sectionId === 'registre';
+    document.body.classList.toggle('print-show-photos', showPhotos);
+
+    // déplacer l'entête d'impression (logo/titre/meta) dans la section imprimée
+    const printArea = document.getElementById('print-area');
+    if (printArea && sec) {
+      sec.insertBefore(printArea, sec.firstChild);
+    }
     const t = document.getElementById('print-title');
     if (t) t.textContent = sectionId === 'registre' ? "Liste des étudiants" : "Donnée étudiant";
+    const now = new Date();
+    const date = now.toLocaleDateString('fr-FR', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const meta = document.getElementById('print-meta');
+    if (meta) {
+      const count = sectionId === 'registre' ? registryEtudiants.length : etudiants.length;
+      meta.textContent = `Généré le ${date} — ${count} ${sectionId === 'registre' ? "étudiant(s) inscrit(s)" : "enregistrement(s)"}`;
+    }
     setTimeout(() => window.print(), 100);
   }
 
@@ -3392,7 +3377,7 @@ async function handleLogin(e) {
       refreshFilterOptions();
       renderCurrentSection();
       closeCalcAddModal();
-      showToast(`✅ ${nom} ajouté à la liste (note: ${note.toFixed(2)}).`, 'success');
+      showToast(`✅ Note enregistrée pour ${nom} (${note.toFixed(2)} / 20).`, 'success');
     } catch (err) {
       showAuthError('err-calc-add', err.message || "Erreur lors de l'ajout.");
     }
