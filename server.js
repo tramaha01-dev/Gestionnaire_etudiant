@@ -66,6 +66,23 @@ db.exec(`
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS module_records (
+    id TEXT PRIMARY KEY,
+    owner_id TEXT NOT NULL,
+    module TEXT NOT NULL,
+    data_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS app_settings (
+    owner_id TEXT NOT NULL,
+    key TEXT NOT NULL,
+    value_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (owner_id, key)
+  );
 `);
 
 function ensureColumn(table, column, def) {
@@ -366,6 +383,7 @@ const server = http.createServer(async (req, res) => {
       const body = await getBody(req);
       const password = String(body.password || '');
       if (!verifyPassword(password, user.password_hash)) return sendJson(res, 401, { error: 'Mot de passe incorrect.' });
+      db.prepare('DELETE FROM module_records WHERE owner_id=?').run(user.id);
       db.prepare('DELETE FROM students WHERE owner_id=?').run(user.id);
       db.prepare('DELETE FROM student_registry WHERE owner_id=?').run(user.id);
       logActivity(user.id, 'reset_app', user.email);
@@ -523,12 +541,170 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 404, { error: 'Route étudiants introuvable.' });
     }
 
+    // Integrations (Email/SMS) - real sending
+    function getIntegrationSettings(ownerId) {
+      const row = db.prepare('SELECT value_json FROM app_settings WHERE owner_id=? AND key=?').get(ownerId, 'integrations');
+      let v = {};
+      try { v = row ? JSON.parse(row.value_json || '{}') : {}; } catch { v = {}; }
+      return {
+        emailProvider: String(v.emailProvider || 'resend'),
+        resendApiKey: String(v.resendApiKey || process.env.RESEND_API_KEY || ''),
+        emailFrom: String(v.emailFrom || process.env.EMAIL_FROM || ''),
+        smsProvider: String(v.smsProvider || 'twilio'),
+        twilioAccountSid: String(v.twilioAccountSid || process.env.TWILIO_ACCOUNT_SID || ''),
+        twilioAuthToken: String(v.twilioAuthToken || process.env.TWILIO_AUTH_TOKEN || ''),
+        twilioFrom: String(v.twilioFrom || process.env.TWILIO_FROM || '')
+      };
+    }
+    function saveIntegrationSettings(ownerId, body) {
+      const cur = getIntegrationSettings(ownerId);
+      const next = {
+        emailProvider: 'resend',
+        resendApiKey: String(body.resendApiKey ?? cur.resendApiKey).trim(),
+        emailFrom: String(body.emailFrom ?? cur.emailFrom).trim(),
+        smsProvider: 'twilio',
+        twilioAccountSid: String(body.twilioAccountSid ?? cur.twilioAccountSid).trim(),
+        twilioAuthToken: String(body.twilioAuthToken ?? cur.twilioAuthToken).trim(),
+        twilioFrom: String(body.twilioFrom ?? cur.twilioFrom).trim()
+      };
+      db.prepare(`INSERT INTO app_settings (owner_id,key,value_json,updated_at) VALUES (?,?,?,?)
+        ON CONFLICT(owner_id,key) DO UPDATE SET value_json=excluded.value_json, updated_at=excluded.updated_at`)
+        .run(ownerId, 'integrations', JSON.stringify(next), nowIso());
+      return next;
+    }
+    function maskSecret(s) {
+      const v = String(s || '');
+      if (!v) return '';
+      if (v.length <= 6) return '***';
+      return v.slice(0, 3) + '***' + v.slice(-3);
+    }
+
+    if (pathname === '/api/integrations' && (method === 'GET' || method === 'POST')) {
+      const user = getAuthUser(req);
+      if (!user) return sendJson(res, 401, { error: 'Non connecté.' });
+      if (user.banned) return sendJson(res, 403, { error: 'Compte banni.' });
+      if (method === 'GET') {
+        const s = getIntegrationSettings(user.id);
+        return sendJson(res, 200, { integrations: { ...s, resendApiKey: maskSecret(s.resendApiKey), twilioAuthToken: maskSecret(s.twilioAuthToken), hasResendApiKey: !!s.resendApiKey, hasTwilioAuthToken: !!s.twilioAuthToken } });
+      }
+      const body = await getBody(req);
+      const saved = saveIntegrationSettings(user.id, body || {});
+      logActivity(user.id, 'integrations_update', 'ok');
+      return sendJson(res, 200, { ok: true, integrations: { ...saved, resendApiKey: maskSecret(saved.resendApiKey), twilioAuthToken: maskSecret(saved.twilioAuthToken), hasResendApiKey: !!saved.resendApiKey, hasTwilioAuthToken: !!saved.twilioAuthToken } });
+    }
+
+    if (method === 'POST' && pathname === '/api/send-email') {
+      const user = getAuthUser(req);
+      if (!user) return sendJson(res, 401, { error: 'Non connecté.' });
+      if (user.banned) return sendJson(res, 403, { error: 'Compte banni.' });
+      const body = await getBody(req);
+      const to = String(body.to || '').trim();
+      const subject = String(body.subject || '').trim();
+      const message = String(body.message || '').trim();
+      if (!to || !subject || !message) return sendJson(res, 400, { error: 'Destinataire, sujet et message requis.' });
+      const s = getIntegrationSettings(user.id);
+      if (!s.resendApiKey || !s.emailFrom) return sendJson(res, 400, { error: 'Configuration email manquante (clé Resend + expéditeur).' });
+      const resp = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${s.resendApiKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: s.emailFrom, to: [to], subject, text: message })
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) return sendJson(res, 502, { error: (data && (data.message || data.error)) || 'Echec envoi email.' });
+      logActivity(user.id, 'send_email', to);
+      return sendJson(res, 200, { ok: true, id: data.id || null });
+    }
+
+    if (method === 'POST' && pathname === '/api/send-sms') {
+      const user = getAuthUser(req);
+      if (!user) return sendJson(res, 401, { error: 'Non connecté.' });
+      if (user.banned) return sendJson(res, 403, { error: 'Compte banni.' });
+      const body = await getBody(req);
+      const to = String(body.to || '').trim();
+      const message = String(body.message || '').trim();
+      if (!to || !message) return sendJson(res, 400, { error: 'Numéro destinataire et message requis.' });
+      const s = getIntegrationSettings(user.id);
+      if (!s.twilioAccountSid || !s.twilioAuthToken || !s.twilioFrom) return sendJson(res, 400, { error: 'Configuration SMS Twilio manquante (Account SID, Auth Token, numéro expéditeur).' });
+      const url = `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(s.twilioAccountSid)}/Messages.json`;
+      const form = new URLSearchParams({ To: to, From: s.twilioFrom, Body: message });
+      const auth = Buffer.from(`${s.twilioAccountSid}:${s.twilioAuthToken}`).toString('base64');
+      const resp = await fetch(url, { method: 'POST', headers: { 'Authorization': `Basic ${auth}`, 'Content-Type': 'application/x-www-form-urlencoded' }, body: form.toString() });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) return sendJson(res, 502, { error: (data && (data.message || data.error_message)) || 'Echec envoi SMS.' });
+      logActivity(user.id, 'send_sms', to);
+      return sendJson(res, 200, { ok: true, sid: data.sid || null, status: data.status || null });
+    }
+
+    // Generic module records (structure, presence, exams, payments, documents, announcements, archives)
+    if (pathname.startsWith('/api/modules/')) {
+      const user = getAuthUser(req);
+      if (!user) return sendJson(res, 401, { error: 'Non connecté.' });
+      if (user.banned) return sendJson(res, 403, { error: 'Compte banni.' });
+      const parts = pathname.split('/').filter(Boolean); // ['api','modules',':module',':id?']
+      const moduleName = String(parts[2] || '').trim().toLowerCase();
+      const recId = parts[3] ? String(parts[3]) : null;
+      const allowed = new Set(['structure','presence','exams','payments','documents','announcements','archives','settings_ext']);
+      if (!allowed.has(moduleName)) return sendJson(res, 400, { error: 'Module invalide.' });
+
+      if (method === 'GET' && parts.length === 3) {
+        const rows = db.prepare('SELECT * FROM module_records WHERE owner_id=? AND module=? ORDER BY created_at DESC LIMIT 1000').all(user.id, moduleName);
+        const items = rows.map(r => {
+          let data = {};
+          try { data = JSON.parse(r.data_json || '{}'); } catch { data = {}; }
+          return { id: r.id, module: r.module, ...data, createdAt: r.created_at, updatedAt: r.updated_at };
+        });
+        return sendJson(res, 200, { items });
+      }
+
+      if (method === 'POST' && parts.length === 3) {
+        const body = await getBody(req);
+        const data = (body && typeof body === 'object' && !Array.isArray(body)) ? { ...body } : {};
+        delete data.id; delete data.createdAt; delete data.updatedAt; delete data.module;
+        const id = uid();
+        const ts = nowIso();
+        db.prepare('INSERT INTO module_records (id, owner_id, module, data_json, created_at, updated_at) VALUES (?,?,?,?,?,?)')
+          .run(id, user.id, moduleName, JSON.stringify(data), ts, ts);
+        logActivity(user.id, 'module_create', moduleName);
+        return sendJson(res, 201, { item: { id, module: moduleName, ...data, createdAt: ts, updatedAt: ts } });
+      }
+
+      if (method === 'PUT' && parts.length === 4 && recId) {
+        const row = db.prepare('SELECT * FROM module_records WHERE id=? AND owner_id=? AND module=?').get(recId, user.id, moduleName);
+        if (!row) return sendJson(res, 404, { error: 'Élément introuvable.' });
+        const body = await getBody(req);
+        const data = (body && typeof body === 'object' && !Array.isArray(body)) ? { ...body } : {};
+        delete data.id; delete data.createdAt; delete data.updatedAt; delete data.module;
+        let prev = {}; try { prev = JSON.parse(row.data_json || '{}'); } catch { prev = {}; }
+        const merged = { ...prev, ...data };
+        const ts = nowIso();
+        db.prepare('UPDATE module_records SET data_json=?, updated_at=? WHERE id=? AND owner_id=? AND module=?')
+          .run(JSON.stringify(merged), ts, recId, user.id, moduleName);
+        return sendJson(res, 200, { item: { id: recId, module: moduleName, ...merged, createdAt: row.created_at, updatedAt: ts } });
+      }
+
+      if (method === 'DELETE' && parts.length === 4 && recId) {
+        const info = db.prepare('DELETE FROM module_records WHERE id=? AND owner_id=? AND module=?').run(recId, user.id, moduleName);
+        if (!info.changes) return sendJson(res, 404, { error: 'Élément introuvable.' });
+        logActivity(user.id, 'module_delete', moduleName);
+        return sendJson(res, 200, { ok: true });
+      }
+
+      return sendJson(res, 404, { error: 'Route module introuvable.' });
+    }
+
     // Backup
     if (method === 'GET' && pathname === '/api/backup') {
       const user = getAuthUser(req);
       if (!user) return sendJson(res, 401, { error: 'Non connecté.' });
       const rows = db.prepare('SELECT * FROM students WHERE owner_id=? ORDER BY created_at DESC').all(user.id);
-      return sendJson(res, 200, { exportedAt: nowIso(), students: rows.map(mapStudentRow) });
+      const regRows = db.prepare('SELECT * FROM student_registry WHERE owner_id=? ORDER BY created_at DESC').all(user.id);
+      const modRows = db.prepare('SELECT * FROM module_records WHERE owner_id=? ORDER BY created_at DESC').all(user.id);
+      const modules = {};
+      for (const r of modRows) {
+        let data = {}; try { data = JSON.parse(r.data_json || '{}'); } catch {}
+        (modules[r.module] ||= []).push({ id: r.id, ...data, createdAt: r.created_at, updatedAt: r.updated_at });
+      }
+      return sendJson(res, 200, { exportedAt: nowIso(), students: rows.map(mapStudentRow), registry: regRows, modules });
     }
 
     // Admin

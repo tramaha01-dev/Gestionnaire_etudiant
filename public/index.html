@@ -584,59 +584,43 @@ body[data-theme="light"] .user-pill{background:#fff;}
 
   <!-- ── SIDEBAR ── -->
   <aside class="sidebar">
-    <div class="sidebar-title">Menu</div>
+    <div class="sidebar-title">Modules</div>
 
-    <button class="menu-btn active" data-section="inscription">
-      <span class="icon">➕</span> Inscription étudiant
-    </button>
-    <button class="menu-btn" data-section="registre">
-      <span class="icon">📋</span> Liste des étudiants
-    </button>
-    <button class="menu-btn" data-section="liste">
-      <span class="icon">🗂️</span> Donnée étudiant
-    </button>
-    <button class="menu-btn" data-section="fiche">
-      <span class="icon">👤</span> Fiche étudiant
-    </button>
-    <button class="menu-btn" data-section="bulletins">
-      <span class="icon">🧾</span> Bulletins
-    </button>
-    <button class="menu-btn" data-section="moyenne">
-      <span class="icon">📊</span> Statistiques
-    </button>
-    <button class="menu-btn" data-section="meilleur">
-      <span class="icon">🏆</span> Meilleure note
-    </button>
-    <button class="menu-btn" data-section="calcul" id="menu-calcul">
-      <span class="icon">🧮</span> Calcul des notes
-    </button>
-    <button class="menu-btn" data-section="profil" id="menu-profil">
-      <span class="icon">⚙️</span> Profil / Paramètres
-    </button>
-    <button class="menu-btn admin-only" data-section="admin" id="menu-admin">
-      <span class="icon">🛡️</span> Administration
-    </button>
+    <button class="menu-btn active" data-section="dashboard"><span class="icon">??</span> Tableau de bord</button>
 
-    <div class="stats-box">
-      <div class="stats-title">Aperçu rapide (cliquer pour filtrer)</div>
-      <div class="stat-row clickable" data-filter="all" role="button" tabindex="0" title="Voir tous les étudiants">
-        <span class="label">Étudiants</span><span class="val" id="stat-count">0</span>
-      </div>
-      <div class="stat-row clickable" data-filter="all" role="button" tabindex="0" title="Voir les données des étudiants">
-        <span class="label">Moyenne</span><span class="val" id="stat-avg">—</span>
-      </div>
-      <div class="stat-row clickable" data-filter="top" role="button" tabindex="0" title="Voir les étudiants avec la meilleure note">
-        <span class="label">Meilleure note</span><span class="val" id="stat-max">—</span>
-      </div>
-      <div class="stat-row clickable" data-filter="min" role="button" tabindex="0" title="Voir les étudiants avec la note minimale">
-        <span class="label">Note minimale</span><span class="val" id="stat-min">—</span>
-      </div>
-      <div class="stat-row clickable" data-filter="admis" role="button" tabindex="0" title="Voir les étudiants admis">
-        <span class="label">Admis (≥ 10)</span><span class="val green" id="stat-pass">0</span>
-      </div>
-      <div class="stat-row clickable" data-filter="ajournes" role="button" tabindex="0" title="Voir les étudiants ajournés">
-        <span class="label">Ajournés (&lt; 10)</span><span class="val red" id="stat-fail">0</span>
-      </div>
+    <div class="menu-group">Scolarit?</div>
+    <button class="menu-btn" data-section="inscription"><span class="icon">??</span> Inscriptions / Admissions</button>
+    <button class="menu-btn" data-section="registre"><span class="icon">??</span> Liste des ?tudiants</button>
+    <button class="menu-btn" data-section="fiche"><span class="icon">??</span> Dossier ?tudiant</button>
+    <button class="menu-btn" data-section="structure"><span class="icon">??</span> Structure acad?mique</button>
+
+    <div class="menu-group">P?dagogie</div>
+    <button class="menu-btn" data-section="liste"><span class="icon">???</span> Notes & ?valuations</button>
+    <button class="menu-btn" data-section="calcul"><span class="icon">??</span> Calcul des notes</button>
+    <button class="menu-btn" data-section="bulletins"><span class="icon">??</span> Bulletins / D?lib?rations</button>
+    <button class="menu-btn" data-section="presence"><span class="icon">?</span> Pr?sence & Assiduit?</button>
+    <button class="menu-btn" data-section="examens"><span class="icon">???</span> Examens & Planification</button>
+
+    <div class="menu-group">Administration</div>
+    <button class="menu-btn" data-section="paiements"><span class="icon">??</span> Paiements / Comptabilit?</button>
+    <button class="menu-btn" data-section="documents"><span class="icon">??</span> Documents & Attestations</button>
+    <button class="menu-btn" data-section="communication"><span class="icon">??</span> Communication / Notifications</button>
+    <button class="menu-btn" data-section="rapports"><span class="icon">??</span> Rapports & Statistiques</button>
+    <button class="menu-btn" data-section="archives"><span class="icon">???</span> Archivage & Historique</button>
+
+    <div class="menu-group">Syst?me</div>
+    <button class="menu-btn" data-section="profil"><span class="icon">??</span> Param?tres / Configuration</button>
+    <button class="menu-btn" data-section="admin" id="menu-admin-btn" style="display:none;"><span class="icon">??</span> Utilisateurs & Permissions</button>
+
+    <div class="sidebar-divider"></div>
+    <div class="stat-row clickable" data-filter="all" role="button" tabindex="0" title="Voir toutes les notes">
+      <span class="label">Notes (total)</span><span class="val" id="stat-total">0</span>
+    </div>
+    <div class="stat-row clickable" data-filter="admis" role="button" tabindex="0" title="Voir les admis">
+      <span class="label">Admis (?10)</span><span class="val" id="stat-passed">0</span>
+    </div>
+    <div class="stat-row clickable" data-filter="ajournes" role="button" tabindex="0" title="Voir les ajourn?s">
+      <span class="label">Ajourn?s (&lt;10)</span><span class="val" id="stat-failed">0</span>
     </div>
   </aside>
 
@@ -644,8 +628,44 @@ body[data-theme="light"] .user-pill{background:#fff;}
   <main class="panel">
 
     <!-- SECTION 1 : Ajouter -->
+
+    <!-- SECTION DASHBOARD -->
+    <div class="section active" id="sec-dashboard">
+      <div class="panel-title">Tableau de bord</div>
+      <div class="panel-sub">Vue d'ensemble rapide : inscriptions, notes, performances et actions rapides.</div>
+
+      <div class="dashboard-kpis" id="dash-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px;"></div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;">
+        <div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;">
+          <div style="font-weight:700;margin-bottom:10px;">R?partition par fili?re (notes)</div>
+          <div id="dash-filiere-bars"></div>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;">
+          <div style="font-weight:700;margin-bottom:10px;">R?partition par niveau (inscriptions)</div>
+          <div id="dash-niveau-bars"></div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:16px;">
+        <div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;">
+          <div style="font-weight:700;margin-bottom:10px;">Derni?res notes enregistr?es</div>
+          <div id="dash-recent-notes" class="table-wrap"></div>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;">
+          <div style="font-weight:700;margin-bottom:10px;">Actions rapides</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="dash-go-inscription">+ Inscrire un ?tudiant</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="dash-go-calcul">+ Saisir une note</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="dash-go-liste">Voir les donn?es</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="dash-go-bulletins">Bulletins</button>
+          </div>
+          <div id="dash-alerts" style="margin-top:14px;font-size:13px;color:var(--muted);line-height:1.7;"></div>
+        </div>
+      </div>
+    </div>
     <!-- SECTION INSCRIPTION -->
-    <div class="section active" id="sec-inscription">
+    <div class="section" id="sec-inscription">
       <div class="panel-title" id="reg-form-title">Inscription étudiant</div>
       <div class="panel-sub" id="reg-form-sub">Enregistrez les étudiants ici (sans doublon). Ces informations servent de base pour les notes.</div>
 
@@ -946,10 +966,14 @@ body[data-theme="light"] .user-pill{background:#fff;}
       </div>
 
       <div class="form-actions" style="margin-top:14px;">
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-add-matiere">+ Ajouter une matière</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-calc">Réinitialiser</button>
+      <div class="form-actions" style="margin-bottom:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-add-matiere">+ Ajouter une mati?re</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-save-template">Sauver mod?le</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-load-template">Charger mod?le</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-calc">R?initialiser</button>
         <button type="button" class="btn btn-primary btn-sm" id="btn-add-from-calc">Enregistrer la note</button>
       </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Astuce : le mod?le de mati?res est sauvegard? sur cet appareil (par fili?re/niveau).</div>
 
       <div class="result-card" style="margin-top:18px;">
         <div class="big-label">Note générale</div>
@@ -958,6 +982,62 @@ body[data-theme="light"] .user-pill{background:#fff;}
       </div>
     </div>
 
+
+    <!-- SECTION STRUCTURE ACAD?MIQUE -->
+    <div class="section" id="sec-structure">
+      <div class="panel-title">Scolarit? / Structure acad?mique</div>
+      <div class="panel-sub">R?f?rentiel : facult?s, d?partements, fili?res, niveaux, classes, UE/mati?res, affectations.</div>
+      <div id="module-structure"></div>
+    </div>
+
+    <!-- SECTION PR?SENCE -->
+    <div class="section" id="sec-presence">
+      <div class="panel-title">Pr?sence & Assiduit?</div>
+      <div class="panel-sub">Suivi des pr?sences, absences, retards et justifications.</div>
+      <div id="module-presence"></div>
+    </div>
+
+    <!-- SECTION EXAMENS -->
+    <div class="section" id="sec-examens">
+      <div class="panel-title">Examens & Planification</div>
+      <div class="panel-sub">Planification des examens, sessions, salles, surveillants et convocations.</div>
+      <div id="module-examens"></div>
+    </div>
+
+    <!-- SECTION PAIEMENTS -->
+    <div class="section" id="sec-paiements">
+      <div class="panel-title">Paiements / Comptabilit? scolaire</div>
+      <div class="panel-sub">Frais, paiements, soldes, bourses/r?ductions et suivi des impay?s.</div>
+      <div id="module-paiements"></div>
+    </div>
+
+    <!-- SECTION DOCUMENTS -->
+    <div class="section" id="sec-documents">
+      <div class="panel-title">Documents & Attestations</div>
+      <div class="panel-sub">Demandes et d?livrance de documents (attestation, certificat, carte, relev?...).</div>
+      <div id="module-documents"></div>
+    </div>
+
+    <!-- SECTION COMMUNICATION -->
+    <div class="section" id="sec-communication">
+      <div class="panel-title">Communication / Notifications</div>
+      <div class="panel-sub">Annonces et notifications internes pour les fili?res, niveaux ou classes.</div>
+      <div id="module-communication"></div>
+    </div>
+
+    <!-- SECTION RAPPORTS -->
+    <div class="section" id="sec-rapports">
+      <div class="panel-title">Rapports & Statistiques</div>
+      <div class="panel-sub">Synth?se acad?mique et administrative pour le pilotage.</div>
+      <div id="rapports-content"></div>
+    </div>
+
+    <!-- SECTION ARCHIVES -->
+    <div class="section" id="sec-archives">
+      <div class="panel-title">Archivage & Historique</div>
+      <div class="panel-sub">Archivage des ann?es acad?miques et consultation des donn?es historiques.</div>
+      <div id="module-archives"></div>
+    </div>
     <!-- SECTION PROFIL -->
     <div class="section" id="sec-profil">
       <div class="panel-title">Profil / Paramètres</div>
@@ -1091,6 +1171,7 @@ body[data-theme="light"] .user-pill{background:#fff;}
       <div class="form-actions">
         <button type="button" class="btn btn-primary" id="btn-save-profile">Enregistrer les paramètres</button>
         <button type="button" class="btn btn-secondary" id="btn-backup-json">Sauvegarder (JSON)</button>
+          <span id="last-backup-info" style="font-size:12px;color:var(--muted);align-self:center;"></span>
         <button type="button" class="btn btn-secondary" id="btn-import-json">Restaurer (JSON)</button>
         <input type="file" id="import-json-file" accept=".json,application/json" style="display:none;">
       </div>
@@ -1127,7 +1208,29 @@ body[data-theme="light"] .user-pill{background:#fff;}
       <div class="panel-title" style="font-size:1rem;color:var(--red);">Zone dangereuse</div>
       <div class="panel-sub" style="margin-bottom:10px;">Réinitialise les données de l'application (liste étudiants + données/notes) pour ce compte. Action protégée par mot de passe.</div>
       <div class="form-actions">
-        <button type="button" class="btn btn-danger" id="btn-reset-app">Réinitialiser l'application</button>
+        
+      <div class="form-group" style="margin-top:18px;">
+        <label>Int?grations Email / SMS (envoi r?el)</label>
+        <div class="panel-sub" style="margin:6px 0 10px 0;">Email via <strong>Resend</strong>, SMS via <strong>Twilio</strong>. Les cl?s sont enregistr?es c?t? serveur pour ce compte.</div>
+        <div class="form-row">
+          <div class="form-group"><label>Resend API Key</label><input type="password" id="int-resend-key" placeholder="re_..."></div>
+          <div class="form-group"><label>Email exp?diteur (Resend)</label><input type="text" id="int-email-from" placeholder="nom@domaine.com"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Twilio Account SID</label><input type="text" id="int-twilio-sid" placeholder="AC..."></div>
+          <div class="form-group"><label>Twilio Auth Token</label><input type="password" id="int-twilio-token" placeholder="Token"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Twilio num?ro exp?diteur</label><input type="text" id="int-twilio-from" placeholder="+1234567890"></div>
+          <div class="form-group" style="display:flex;align-items:end;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" id="btn-save-integrations">Enregistrer int?grations</button>
+            <button type="button" class="btn btn-secondary" id="btn-test-email">Tester email</button>
+            <button type="button" class="btn btn-secondary" id="btn-test-sms">Tester SMS</button>
+          </div>
+        </div>
+        <div id="integrations-status" style="font-size:12px;color:var(--muted);margin-top:6px;"></div>
+      </div>
+          <button type="button" class="btn btn-danger" id="btn-reset-app">Réinitialiser l'application</button>
       </div>
     </div>
 
@@ -1669,6 +1772,8 @@ async function handleLogin(e) {
     try { await api('/api/logout', { method: 'POST', body: '{}' }); } catch (_) {}
     currentUser = null;
     document.body.classList.remove('is-admin');
+    const adminBtn = document.getElementById('menu-admin-btn');
+    if (adminBtn) adminBtn.style.display = 'none';
     document.getElementById('app-shell').style.display = 'none';
     document.getElementById('auth-screen').classList.remove('hidden');
     setAuthTab('login');
@@ -1697,6 +1802,8 @@ async function handleLogin(e) {
     }
     document.getElementById('current-user-name').textContent = (currentUser.role === 'admin' ? 'Admin: ' : '') + (currentUser.name || currentUser.email);
     document.body.classList.toggle('is-admin', currentUser.role === 'admin');
+    const adminBtn = document.getElementById('menu-admin-btn');
+    if (adminBtn) adminBtn.style.display = (currentUser.role === 'admin') ? '' : 'none';
     document.getElementById('auth-screen').classList.add('hidden');
     document.getElementById('app-shell').style.display = 'block';
     if (currentUser.role !== 'admin' && getActiveSectionId() === 'admin') {
@@ -1706,10 +1813,13 @@ async function handleLogin(e) {
     await loadStudentsFromServer();
     try { await loadRegistryFromServer(); } catch(e) { console.warn('Registry load failed', e); registryEtudiants = []; }
     refreshFilterOptions();
+    restoreListeFilters();
     updateStats();
     renderCurrentSection();
     renderRegistry();
     updateBiometricStatus();
+    refreshBackupInfo();
+    loadIntegrations();
     if (currentUser.role === 'admin') await renderAdminUsers();
     return true;
   }
@@ -1991,12 +2101,21 @@ async function handleLogin(e) {
     const section = document.getElementById('sec-' + id);
     if (section) section.classList.add('active');
     if (btn) btn.classList.add('active');
+    if (id === 'dashboard') renderDashboard();
     if (id === 'registre') renderRegistry();
     if (id === 'liste') renderListe();
     if (id === 'fiche') renderFiche();
     if (id === 'bulletins') { refreshBulletinSelects(); generateBulletinPreview(); }
     if (id === 'moyenne') renderMoyenne();
     if (id === 'meilleur') renderMeilleur();
+    if (id === 'structure') renderModule('structure');
+    if (id === 'presence') renderModule('presence');
+    if (id === 'examens') renderModule('exams');
+    if (id === 'paiements') renderModule('payments');
+    if (id === 'documents') renderModule('documents');
+    if (id === 'communication') renderModule('announcements');
+    if (id === 'rapports') renderRapports();
+    if (id === 'archives') renderModule('archives');
     if (id === 'profil') renderProfil();
     if (id === 'admin') { renderAdminUsers(); renderAdminLogs(); }
   }
@@ -2343,6 +2462,435 @@ async function handleLogin(e) {
     });
   }
 
+  // -- MODULES GENERIQUES (universite) ------------------------------------
+  const MODULE_CONFIG = {
+    structure: {
+      title: 'Structure academique', container: 'module-structure',
+      fields: [
+        {k:'type',label:'Type',type:'select',options:['Faculte','Departement','Filiere','Niveau','Classe/Groupe','UE','Matiere','Affectation enseignant']},
+        {k:'nom',label:'Nom / Intitule',type:'text',required:true},
+        {k:'code',label:'Code',type:'text'},
+        {k:'parent',label:'Parent / Rattachement',type:'text'},
+        {k:'anneeAcademique',label:'Annee academique',type:'text'},
+        {k:'responsable',label:'Responsable / Enseignant',type:'text'},
+        {k:'details',label:'Details',type:'text'}
+      ]
+    },
+    presence: {
+      title: 'Presence & Assiduite', container: 'module-presence',
+      fields: [
+        {k:'date',label:'Date',type:'date',required:true},
+        {k:'etudiant',label:'Etudiant / Matricule',type:'text',required:true},
+        {k:'classe',label:'Classe / Filiere',type:'text'},
+        {k:'matiere',label:'Matiere',type:'text'},
+        {k:'statut',label:'Statut',type:'select',options:['Present','Absent','Retard','Justifie']},
+        {k:'observation',label:'Observation',type:'text'}
+      ]
+    },
+    exams: {
+      title: 'Examens & Planification', container: 'module-examens',
+      fields: [
+        {k:'session',label:'Session',type:'select',options:['Session normale','Rattrapage','Controle continu','Examen final']},
+        {k:'matiere',label:'Matiere',type:'text',required:true},
+        {k:'classe',label:'Classe / Filiere',type:'text'},
+        {k:'date',label:'Date',type:'date'},
+        {k:'heure',label:'Heure',type:'text'},
+        {k:'salle',label:'Salle',type:'text'},
+        {k:'surveillant',label:'Surveillant',type:'text'},
+        {k:'statut',label:'Statut',type:'select',options:['Planifie','Confirme','Termine','Annule']}
+      ]
+    },
+    payments: {
+      title: 'Paiements / Comptabilite scolaire', container: 'module-paiements',
+      fields: [
+        {k:'etudiant',label:'Etudiant / Matricule',type:'text',required:true},
+        {k:'typeFrais',label:'Type de frais',type:'select',options:['Inscription','Scolarite','Tranche','Penalite','Autre']},
+        {k:'montantDu',label:'Montant du',type:'number'},
+        {k:'montantPaye',label:'Montant paye',type:'number'},
+        {k:'date',label:'Date',type:'date'},
+        {k:'mode',label:'Mode',type:'select',options:['Especes','Mobile money','Virement','Cheque','Autre']},
+        {k:'statut',label:'Statut',type:'select',options:['Paye','Partiel','Impaye','Bourse/Exoneration']}
+      ]
+    },
+    documents: {
+      title: 'Documents & Attestations', container: 'module-documents',
+      fields: [
+        {k:'etudiant',label:'Etudiant / Matricule',type:'text',required:true},
+        {k:'typeDocument',label:'Type de document',type:'select',options:["Attestation d'inscription","Certificat de scolarite","Carte etudiant","Releve de notes","Autre"]},
+        {k:'reference',label:'Reference',type:'text'},
+        {k:'date',label:'Date',type:'date'},
+        {k:'statut',label:'Statut',type:'select',options:['Demande','En cours','Delivre','Annule']}
+      ]
+    },
+    announcements: {
+      title: 'Communication / Notifications', container: 'module-communication',
+      fields: [
+        {k:'titre',label:'Titre',type:'text',required:true},
+        {k:'cible',label:'Cible (classe/filiere/niveau)',type:'text'},
+        {k:'canal',label:'Canal',type:'select',options:['Interne','Email','SMS','Affichage']},
+        {k:'date',label:'Date',type:'date'},
+        {k:'message',label:'Message',type:'text'}
+      ]
+    },
+    archives: {
+      title: 'Archivage & Historique', container: 'module-archives',
+      fields: [
+        {k:'anneeAcademique',label:'Annee academique',type:'text',required:true},
+        {k:'type',label:'Type',type:'select',options:['Promotion','Deliberation','Export','Sauvegarde','Autre']},
+        {k:'description',label:'Description',type:'text'},
+        {k:'reference',label:'Reference',type:'text'}
+      ]
+    }
+  };
+
+  const moduleState = {};
+  function getModuleItems(name){ return Array.isArray(moduleState[name]) ? moduleState[name] : []; }
+  async function loadModule(name){
+    const data = await api('/api/modules/' + encodeURIComponent(name), { method:'GET' });
+    moduleState[name] = Array.isArray(data.items) ? data.items : [];
+    return moduleState[name];
+  }
+  async function createModuleItem(name, payload){
+    const data = await api('/api/modules/' + encodeURIComponent(name), { method:'POST', body: JSON.stringify(payload) });
+    const item = data.item || payload;
+    moduleState[name] = [item, ...getModuleItems(name)];
+    return item;
+  }
+  async function updateModuleItem(name, id, payload){
+    const data = await api('/api/modules/' + encodeURIComponent(name) + '/' + encodeURIComponent(id), { method:'PUT', body: JSON.stringify(payload) });
+    const item = data.item || { id, ...payload };
+    moduleState[name] = getModuleItems(name).map(x => x.id === id ? { ...x, ...item } : x);
+    return item;
+  }
+  async function deleteModuleItem(name, id){
+    await api('/api/modules/' + encodeURIComponent(name) + '/' + encodeURIComponent(id), { method:'DELETE' });
+    moduleState[name] = getModuleItems(name).filter(x => x.id !== id);
+  }
+
+  function escapeAttr(v){ return escapeHtml(String(v ?? '')).replace(/"/g,'&quot;'); }
+  const moduleUi = {};
+  function getModuleUi(name){ return moduleUi[name] || (moduleUi[name] = { q:'', editingId:'' }); }
+
+  function exportModuleCsv(name){
+    const cfg = MODULE_CONFIG[name]; if (!cfg) return;
+    const items = getModuleItems(name);
+    const headers = cfg.fields.map(f=>f.label);
+    const rows = items.map(it => cfg.fields.map(f => String(it[f.k] ?? '')));
+    const esc = (v) => '"' + String(v).replace(/"/g,'""') + '"';
+    const csv = [headers, ...rows].map(r => r.map(esc).join(';')).join('\n');
+    const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + '_export.csv'; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  async function renderModule(name){
+    const cfg = MODULE_CONFIG[name];
+    if (!cfg) return;
+    const box = document.getElementById(cfg.container);
+    if (!box) return;
+    box.innerHTML = '<div class="empty-state"><p>Chargement...</p></div>';
+    try { await loadModule(name); } catch(e) { box.innerHTML = '<div class="empty-state"><p>Impossible de charger le module. (' + escapeHtml(e.message||'') + ')</p></div>'; return; }
+    const ui = getModuleUi(name);
+    const all = getModuleItems(name);
+    const q = normalizeKey(ui.q || '');
+    const items = !q ? all : all.filter(it => cfg.fields.some(f => normalizeKey(String(it[f.k] ?? '')).includes(q)));
+    const editing = ui.editingId ? all.find(x => x.id === ui.editingId) : null;
+
+    const extraActions = (name === 'archives')
+      ? '<button type="button" class="btn btn-secondary btn-sm" id="mod-archive-snapshot">Archiver l\'annee en cours</button>'
+      : '';
+    const formHtml = ''
+      + '<form id="mod-form-' + name + '" style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;">'
+      + '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">'
+      + '<div style="font-weight:700;">' + (editing ? 'Modifier un element' : 'Ajouter un element') + '</div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
+      + '<input id="mod-search-' + name + '" type="search" placeholder="Rechercher..." value="' + escapeAttr(ui.q||'') + '" style="min-width:220px;">'
+      + '<button type="button" class="btn btn-secondary btn-sm" id="mod-export-' + name + '">Exporter CSV</button>' + extraActions
+      + '</div></div>'
+      + '<div class="form-row">'
+      + cfg.fields.map(f => {
+          const val = editing ? String(editing[f.k] ?? '') : '';
+          const input = f.type === 'select'
+            ? '<select name="' + escapeAttr(f.k) + '"><option value="">- Selectionner -</option>' + (f.options||[]).map(o=>'<option value="' + escapeAttr(o) + '"' + (val===o?' selected':'') + '>' + escapeHtml(o) + '</option>').join('') + '</select>'
+            : '<input type="' + (f.type==='number'?'number':(f.type==='date'?'date':'text')) + '" name="' + escapeAttr(f.k) + '" value="' + escapeAttr(val) + '" placeholder="' + escapeAttr(f.label) + '">';
+          return '<div class="form-group"><label>' + escapeHtml(f.label) + (f.required?' *':'') + '</label>' + input + '</div>';
+        }).join('')
+      + '</div>'
+      + '<div class="form-actions">'
+      + (editing ? '<button type="button" class="btn btn-secondary btn-sm" id="mod-cancel-' + name + '">Annuler</button>' : '')
+      + '<button type="submit" class="btn btn-primary btn-sm">' + (editing ? 'Mettre a jour' : 'Enregistrer') + '</button>'
+      + '</div></form>';
+
+    const summary = moduleSummary(name, all);
+    const summaryHtml = summary ? '<div style="margin-bottom:10px;font-size:13px;color:var(--muted);">' + summary + '</div>' : '';
+
+    const tableHtml = ''
+      + '<div class="table-wrap"><table style="min-width:980px;"><thead><tr>'
+      + cfg.fields.map(f=>'<th>' + escapeHtml(f.label) + '</th>').join('') + '<th>Actions</th></tr></thead><tbody>'
+      + (items.length ? items.map(it => '<tr>' + cfg.fields.map(f=>'<td>' + escapeHtml(String(it[f.k] ?? '')) + '</td>').join('') + '<td style="white-space:nowrap;">'
+          + (name === 'announcements' ? '<button type="button" class="btn btn-primary btn-sm" data-mod-send="email" data-mod="' + escapeAttr(name) + '" data-id="' + escapeAttr(it.id) + '">Email</button> <button type="button" class="btn btn-primary btn-sm" data-mod-send="sms" data-mod="' + escapeAttr(name) + '" data-id="' + escapeAttr(it.id) + '">SMS</button> ' : '')
+          + '<button type="button" class="btn btn-secondary btn-sm" data-mod-edit="' + escapeAttr(name) + '" data-id="' + escapeAttr(it.id) + '">Modifier</button> '
+          + '<button type="button" class="btn btn-danger btn-sm" data-mod-del="' + escapeAttr(name) + '" data-id="' + escapeAttr(it.id) + '">Supprimer</button>'
+          + '</td></tr>').join('') : '<tr><td colspan="' + (cfg.fields.length+1) + '" style="color:var(--muted);padding:18px;">Aucun enregistrement.</td></tr>')
+      + '</tbody></table></div>';
+
+    box.innerHTML = formHtml + summaryHtml + tableHtml;
+
+    const form = document.getElementById('mod-form-' + name);
+    if (form && !form.dataset.bound) {
+      form.dataset.bound = '1';
+      form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const fd = new FormData(form);
+        const payload = {};
+        cfg.fields.forEach(f => { payload[f.k] = String(fd.get(f.k) || '').trim(); });
+        const missing = cfg.fields.filter(f => f.required && !payload[f.k]);
+        if (missing.length) { showToast('Champ requis: ' + missing[0].label, 'error'); return; }
+        try {
+          if (ui.editingId) { await updateModuleItem(name, ui.editingId, payload); showToast('Mis a jour.', 'success'); }
+          else { await createModuleItem(name, payload); showToast('Enregistre.', 'success'); }
+          ui.editingId = '';
+          form.reset();
+          renderModule(name);
+        } catch (err) { showToast(err.message || 'Erreur enregistrement.', 'error'); }
+      });
+    }
+    const cancel = document.getElementById('mod-cancel-' + name);
+    if (cancel) cancel.addEventListener('click', () => { ui.editingId=''; renderModule(name); });
+    const search = document.getElementById('mod-search-' + name);
+    if (search) search.addEventListener('input', (e) => { ui.q = e.target.value || ''; renderModule(name); const s2=document.getElementById('mod-search-'+name); if(s2){ s2.focus(); s2.setSelectionRange(s2.value.length,s2.value.length);} });
+    const exp = document.getElementById('mod-export-' + name);
+    if (exp) exp.addEventListener('click', () => exportModuleCsv(name));
+    const snapBtn = document.getElementById('mod-archive-snapshot');
+    if (snapBtn) snapBtn.addEventListener('click', async () => {
+      const annee = (window.appSettings?.anneeScolaireDefaut) || new Date().getFullYear() + '-' + (new Date().getFullYear()+1);
+      const payload = { anneeAcademique: annee, type: 'Sauvegarde', description: 'Snapshot: ' + registryEtudiants.length + ' inscrits, ' + etudiants.length + ' notes', reference: 'AUTO-' + Date.now() };
+      try { await createModuleItem('archives', payload); showToast('Archive creee.', 'success'); renderModule('archives'); } catch(e){ showToast(e.message||'Erreur archive.', 'error'); }
+    });
+  }
+
+  function moduleSummary(name, items){
+    if (name === 'payments') {
+      const due = items.reduce((s,i)=>s + (Number(i.montantDu)||0),0);
+      const paid = items.reduce((s,i)=>s + (Number(i.montantPaye)||0),0);
+      const bal = Math.max(0, due-paid);
+      return 'Total du: ' + due.toFixed(2) + ' | Total paye: ' + paid.toFixed(2) + ' | Solde: ' + bal.toFixed(2);
+    }
+    if (name === 'presence') {
+      const p = items.filter(i=>i.statut==='Present').length;
+      const a = items.filter(i=>i.statut==='Absent').length;
+      const r = items.filter(i=>i.statut==='Retard').length;
+      return 'Presents: ' + p + ' | Absents: ' + a + ' | Retards: ' + r;
+    }
+    if (name === 'documents') {
+      const pending = items.filter(i=>['Demande','En cours'].includes(i.statut)).length;
+      return 'Documents en attente: ' + pending + ' / ' + items.length;
+    }
+    return '';
+  }
+
+  async function loadIntegrations() {
+    try {
+      const data = await api('/api/integrations', { method:'GET' });
+      const it = data.integrations || {};
+      const setVal = (id, v) => { const el=document.getElementById(id); if(el && !el.value) el.value = v || ''; };
+      setVal('int-email-from', it.emailFrom || '');
+      setVal('int-twilio-sid', it.twilioAccountSid || '');
+      setVal('int-twilio-from', it.twilioFrom || '');
+      const st = document.getElementById('integrations-status');
+      if (st) st.textContent = 'Email: ' + (it.hasResendApiKey ? 'cl? configur?e' : 'non configur?') + ' | SMS: ' + (it.hasTwilioAuthToken ? 'Twilio configur?' : 'non configur?');
+    } catch(e) {}
+  }
+  async function saveIntegrations() {
+    const payload = {
+      resendApiKey: document.getElementById('int-resend-key')?.value || '',
+      emailFrom: document.getElementById('int-email-from')?.value || '',
+      twilioAccountSid: document.getElementById('int-twilio-sid')?.value || '',
+      twilioAuthToken: document.getElementById('int-twilio-token')?.value || '',
+      twilioFrom: document.getElementById('int-twilio-from')?.value || ''
+    };
+    // don't overwrite secrets with empty masked values
+    if (!payload.resendApiKey) delete payload.resendApiKey;
+    if (!payload.twilioAuthToken) delete payload.twilioAuthToken;
+    await api('/api/integrations', { method:'POST', body: JSON.stringify(payload) });
+    const rk=document.getElementById('int-resend-key'); if(rk) rk.value='';
+    const tk=document.getElementById('int-twilio-token'); if(tk) tk.value='';
+    showToast('Int?grations enregistr?es.', 'success');
+    await loadIntegrations();
+  }
+  async function testEmailSend() {
+    const to = prompt('Email destinataire pour le test :');
+    if (!to) return;
+    await api('/api/send-email', { method:'POST', body: JSON.stringify({ to, subject: 'Test Gestion Universitaire', message: 'Ceci est un test d\'envoi email depuis l\'application.' }) });
+    showToast('Email envoy?.', 'success');
+  }
+  async function testSmsSend() {
+    const to = prompt('Num?ro destinataire (format international, ex +223...) :');
+    if (!to) return;
+    await api('/api/send-sms', { method:'POST', body: JSON.stringify({ to, message: 'Test SMS - Gestion Universitaire' }) });
+    showToast('SMS envoy?.', 'success');
+  }
+
+  document.addEventListener('click', async (e) => {
+    const sendBtn = e.target.closest('[data-mod-send]');
+    if (sendBtn) {
+      const kind = sendBtn.getAttribute('data-mod-send');
+      const mod = sendBtn.getAttribute('data-mod');
+      const id = sendBtn.getAttribute('data-id');
+      const item = getModuleItems(mod).find(x=>x.id===id);
+      if (!item) return;
+      try {
+        if (kind === 'email') {
+          const to = prompt('Email destinataire :', '');
+          if (!to) return;
+          await api('/api/send-email', { method:'POST', body: JSON.stringify({ to, subject: item.titre || 'Notification', message: item.message || '' }) });
+          showToast('Email envoye.', 'success');
+        } else {
+          const to = prompt('Numero destinataire (ex +223...) :', '');
+          if (!to) return;
+          await api('/api/send-sms', { method:'POST', body: JSON.stringify({ to, message: (item.titre ? (item.titre + ': ') : '') + (item.message || '') }) });
+          showToast('SMS envoye.', 'success');
+        }
+      } catch(err) { showToast(err.message || 'Echec envoi.', 'error'); }
+      return;
+    }
+    const del = e.target.closest('[data-mod-del]');
+    if (del) {
+      const name = del.getAttribute('data-mod-del');
+      const id = del.getAttribute('data-id');
+      if (!name || !id) return;
+      if (!confirm('Supprimer cet element ?')) return;
+      try { await deleteModuleItem(name, id); showToast('Supprime.', 'success'); renderModule(name); }
+      catch(err){ showToast(err.message || 'Suppression impossible.', 'error'); }
+      return;
+    }
+    const edit = e.target.closest('[data-mod-edit]');
+    if (edit) {
+      const name = edit.getAttribute('data-mod-edit');
+      const id = edit.getAttribute('data-id');
+      if (!name || !id) return;
+      getModuleUi(name).editingId = id;
+      renderModule(name);
+    }
+  });
+
+  async function ensureModulesLoaded() {
+    const names = ['structure','presence','exams','payments','documents','announcements','archives'];
+    await Promise.all(names.map(async (n) => { try { if (!moduleState[n]) await loadModule(n); } catch {} }));
+  }
+
+  async function renderRapports() {
+    const box = document.getElementById('rapports-content');
+    if (!box) return;
+    box.innerHTML = '<div class="empty-state"><p>Chargement...</p></div>';
+    await ensureModulesLoaded();
+    const totalIns = registryEtudiants.length;
+    const totalNotes = etudiants.length;
+    const avg = etudiants.length ? (etudiants.reduce((s,e)=>s+(Number(e.note)||0),0)/etudiants.length) : 0;
+    const admis = etudiants.filter(e => (Number(e.note)||0) >= 10).length;
+    const ajournes = totalNotes - admis;
+    const byF = {};
+    etudiants.forEach(e => { const k = normalizeText(e.filiere) || 'Non renseignee'; (byF[k] ||= {count:0,sum:0,admis:0}); byF[k].count++; byF[k].sum += Number(e.note)||0; if ((Number(e.note)||0)>=10) byF[k].admis++; });
+    const rows = Object.entries(byF).sort((a,b)=>b[1].count-a[1].count).map(([f,v]) => '<tr><td>' + escapeHtml(f) + '</td><td>' + v.count + '</td><td>' + (v.sum/v.count).toFixed(2) + '</td><td>' + v.admis + '</td><td>' + (v.count-v.admis) + '</td><td>' + Math.round((v.admis/v.count)*100) + '%</td></tr>').join('');
+
+    const pays = getModuleItems('payments');
+    const due = pays.reduce((s,i)=>s+(Number(i.montantDu)||0),0);
+    const paid = pays.reduce((s,i)=>s+(Number(i.montantPaye)||0),0);
+    const pres = getModuleItems('presence');
+    const abs = pres.filter(i=>i.statut==='Absent').length;
+    const docs = getModuleItems('documents');
+    const docsPending = docs.filter(i=>['Demande','En cours'].includes(i.statut)).length;
+    const exams = getModuleItems('exams');
+
+    box.innerHTML = ''
+      + '<div class="dashboard-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px;">'
+      + '<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;"><div style="font-size:12px;color:var(--muted)">Inscrits</div><div style="font-size:28px;font-weight:800">' + totalIns + '</div></div>'
+      + '<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;"><div style="font-size:12px;color:var(--muted)">Notes</div><div style="font-size:28px;font-weight:800">' + totalNotes + '</div></div>'
+      + '<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;"><div style="font-size:12px;color:var(--muted)">Moyenne</div><div style="font-size:28px;font-weight:800">' + (totalNotes?avg.toFixed(2):'-') + '</div></div>'
+      + '<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;"><div style="font-size:12px;color:var(--muted)">Admis / Ajournes</div><div style="font-size:28px;font-weight:800">' + admis + ' / ' + ajournes + '</div></div>'
+      + '<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;"><div style="font-size:12px;color:var(--muted)">Paiements (solde)</div><div style="font-size:28px;font-weight:800">' + Math.max(0,due-paid).toFixed(0) + '</div><div style="font-size:12px;color:var(--muted);margin-top:6px">Du ' + due.toFixed(0) + ' / Paye ' + paid.toFixed(0) + '</div></div>'
+      + '<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;"><div style="font-size:12px;color:var(--muted)">Absences / Docs en attente</div><div style="font-size:28px;font-weight:800">' + abs + ' / ' + docsPending + '</div><div style="font-size:12px;color:var(--muted);margin-top:6px">Examens planifies: ' + exams.length + '</div></div>'
+      + '</div>'
+      + '<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;">'
+      + '<div style="font-weight:700;margin-bottom:10px;">Rapport par filiere</div>'
+      + '<div class="table-wrap"><table style="min-width:700px;"><thead><tr><th>Filiere</th><th>Notes</th><th>Moyenne</th><th>Admis</th><th>Ajournes</th><th>Taux reussite</th></tr></thead><tbody>' + (rows || '<tr><td colspan="6" style="color:var(--muted);padding:16px;">Aucune donnee.</td></tr>') + '</tbody></table></div></div>';
+  }
+
+  async function renderDashboard() {
+    const kpis = document.getElementById('dash-kpis');
+    const barsF = document.getElementById('dash-filiere-bars');
+    const barsN = document.getElementById('dash-niveau-bars');
+    const recent = document.getElementById('dash-recent-notes');
+    const alerts = document.getElementById('dash-alerts');
+    if (!kpis) return;
+    await ensureModulesLoaded();
+
+    const totalInscrits = registryEtudiants.length;
+    const totalNotes = etudiants.length;
+    const avg = etudiants.length ? (etudiants.reduce((s,e)=>s + (Number(e.note)||0),0) / etudiants.length) : 0;
+    const pass = etudiants.filter(e => (Number(e.note)||0) >= 10).length;
+    const passRate = etudiants.length ? Math.round((pass / etudiants.length) * 100) : 0;
+    const top = etudiants.length ? Math.max(...etudiants.map(e => Number(e.note)||0)) : 0;
+
+    const pays = getModuleItems('payments');
+    const due = pays.reduce((s,i)=>s+(Number(i.montantDu)||0),0);
+    const paidAmt = pays.reduce((s,i)=>s+(Number(i.montantPaye)||0),0);
+    const abs = getModuleItems('presence').filter(i=>i.statut==='Absent').length;
+    const docsPending = getModuleItems('documents').filter(i=>['Demande','En cours'].includes(i.statut)).length;
+    const cards = [
+      { label: 'Etudiants inscrits', value: totalInscrits, note: 'Registre' },
+      { label: 'Notes enregistrees', value: totalNotes, note: 'Donnee etudiant' },
+      { label: 'Moyenne generale', value: etudiants.length ? avg.toFixed(2) + '/20' : '-', note: 'Sur les notes' },
+      { label: 'Taux de reussite', value: etudiants.length ? passRate + '%' : '-', note: pass + '/' + (totalNotes || 0) + ' admis' },
+      { label: 'Solde paiements', value: Math.max(0,due-paidAmt).toFixed(0), note: 'Du ' + due.toFixed(0) + ' / Paye ' + paidAmt.toFixed(0) },
+      { label: 'Absences / Docs attente', value: abs + ' / ' + docsPending, note: 'Suivi administratif' },
+    ];
+    kpis.innerHTML = cards.map(c => '<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;">'
+      + '<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">' + escapeHtml(c.label) + '</div>'
+      + '<div style="font-size:28px;font-weight:800;line-height:1.1;">' + escapeHtml(String(c.value)) + '</div>'
+      + '<div style="font-size:12px;color:var(--muted);margin-top:6px;">' + escapeHtml(String(c.note)) + '</div></div>').join('');
+
+    function renderBars(container, entries, color) {
+      if (!container) return;
+      if (!entries.length) { container.innerHTML = '<div style="color:var(--muted);font-size:13px;">Aucune donnee.</div>'; return; }
+      const max = Math.max(...entries.map(e=>e.value), 1);
+      container.innerHTML = entries.slice(0,8).map(e => {
+        const w = Math.max(6, Math.round((e.value/max)*100));
+        return '<div style="margin-bottom:10px;">'
+          + '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:4px;"><span>' + escapeHtml(e.label) + '</span><strong>' + e.value + '</strong></div>'
+          + '<div style="height:10px;background:rgba(127,127,127,.15);border-radius:999px;overflow:hidden;"><div style="height:100%;width:' + w + '%;background:' + color + ';border-radius:999px;"></div></div>'
+          + '</div>';
+      }).join('');
+    }
+
+    const byFiliere = new Map();
+    etudiants.forEach(e => { const k = normalizeText(e.filiere) || 'Non renseignee'; byFiliere.set(k, (byFiliere.get(k) || 0) + 1); });
+    renderBars(barsF, Array.from(byFiliere.entries()).map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value), 'var(--accent,#4f7cff)');
+
+    const byNiveau = new Map();
+    registryEtudiants.forEach(e => { const k = normalizeText(e.niveau) || 'Non renseigne'; byNiveau.set(k, (byNiveau.get(k) || 0) + 1); });
+    renderBars(barsN, Array.from(byNiveau.entries()).map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value), '#22a06a');
+
+    if (recent) {
+      const rows = [...etudiants].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,6);
+      recent.innerHTML = rows.length ? '<table style="min-width:520px;"><thead><tr><th>Etudiant</th><th>Periode</th><th>Note</th><th>Filiere</th></tr></thead><tbody>'
+        + rows.map(r => '<tr><td>' + escapeHtml(r.nom || '') + '</td><td>' + escapeHtml(r.periode || '-') + '</td><td><strong>' + Number(r.note||0).toFixed(2) + '</strong></td><td>' + escapeHtml(r.filiere || '-') + '</td></tr>').join('')
+        + '</tbody></table>' : '<div style="color:var(--muted);font-size:13px;">Aucune note enregistree.</div>';
+    }
+
+    if (alerts) {
+      const missingMatricule = registryEtudiants.filter(r => !normalizeText(r.matricule)).length;
+      const missingPeriod = etudiants.filter(e => !normalizeText(e.periode)).length;
+      const payDue = getModuleItems('payments').filter(i=>i.statut==='Impaye' || i.statut==='Partiel').length;
+      const examsSoon = getModuleItems('exams').filter(i=>i.statut==='Planifie' || i.statut==='Confirme').length;
+      alerts.innerHTML = '<div><strong>A surveiller</strong></div>'
+        + '<div>Inscriptions sans matricule : ' + missingMatricule + '</div>'
+        + '<div>Notes sans periode : ' + missingPeriod + '</div>'
+        + '<div>Paiements impayes/partiels : ' + payDue + '</div>'
+        + '<div>Examens planifies/confirmes : ' + examsSoon + '</div>'
+        + '<div>Derniere mise a jour : ' + new Date().toLocaleString('fr-FR') + '</div>';
+    }
+  }
+
   function renderRegistry() {
     const container = document.getElementById('registry-table-container');
     const footer = document.getElementById('registry-footer');
@@ -2373,6 +2921,7 @@ async function handleLogin(e) {
               <td>${e.cyclesInscrits ? escapeHtml(e.cyclesInscrits) : '<span style="color:var(--muted)">—</span>'}</td>
               <td>${e.nombreCycles ? escapeHtml(String(e.nombreCycles)) : '<span style="color:var(--muted)">—</span>'}</td>
               <td class="actions-col"><div class="actions-cell">
+                <button type="button" class="btn btn-primary btn-sm" data-reg-action="note" data-id="${escapeHtml(e.id)}">+ Note</button>
                 <button type="button" class="btn btn-secondary btn-sm" data-reg-action="edit" data-id="${escapeHtml(e.id)}">Modifier</button>
                 <button type="button" class="btn btn-danger btn-sm" data-reg-action="delete" data-id="${escapeHtml(e.id)}">Supprimer</button>
               </div></td>
@@ -2504,6 +3053,49 @@ async function handleLogin(e) {
   }
 
   // ── DONNÉE ÉTUDIANT (notes) ──────────────────────────────────────────────
+  // ?? PERSISTENCE UI (filtres/recherche) ????????????????????????????????
+  function uiStateKey() { return 'gest_etudiants_ui_' + (currentUser?.id || 'anon'); }
+  function loadUiState() { try { return JSON.parse(localStorage.getItem(uiStateKey()) || '{}'); } catch { return {}; } }
+  function saveUiState(patch) {
+    try { const cur = loadUiState(); localStorage.setItem(uiStateKey(), JSON.stringify({ ...cur, ...patch })); } catch {}
+  }
+  function restoreListeFilters() {
+    const st = loadUiState();
+    const map = {
+      'inp-search':'q','sel-sort':'sort','sel-group':'group','fil-niveau':'niveau','fil-annee':'annee','fil-filiere':'filiere',
+      'fil-annee-scolaire':'anneeScolaire','fil-promotion':'promotion','fil-periode':'periode','fil-resultat':'resultat','fil-note-min':'noteMin','fil-note-max':'noteMax'
+    };
+    Object.entries(map).forEach(([id,key]) => {
+      const el = document.getElementById(id);
+      if (!el || st[key] === undefined || st[key] === null) return;
+      if (el.tagName === 'SELECT') {
+        const has = Array.from(el.options).some(o => o.value === String(st[key]));
+        if (has) el.value = String(st[key]);
+      } else {
+        el.value = String(st[key]);
+      }
+    });
+  }
+  function persistListeFilters() {
+    saveUiState({
+      q: document.getElementById('inp-search')?.value || '',
+      sort: document.getElementById('sel-sort')?.value || 'name-asc',
+      group: document.getElementById('sel-group')?.value || 'none',
+      niveau: document.getElementById('fil-niveau')?.value || '',
+      annee: document.getElementById('fil-annee')?.value || '',
+      filiere: document.getElementById('fil-filiere')?.value || '',
+      anneeScolaire: document.getElementById('fil-annee-scolaire')?.value || '',
+      promotion: document.getElementById('fil-promotion')?.value || '',
+      periode: document.getElementById('fil-periode')?.value || '',
+      resultat: document.getElementById('fil-resultat')?.value || 'all',
+      noteMin: document.getElementById('fil-note-min')?.value || '',
+      noteMax: document.getElementById('fil-note-max')?.value || ''
+    });
+  }
+  function debounce(fn, delay=250){ let t; return (...args)=>{ clearTimeout(t); t=setTimeout(()=>fn(...args), delay); }; }
+
+  // ?? DONN?E ?TUDIANT (notes) ??????????????????????????????????????????????
+  let listeRenderLimit = 100;
   function renderListe() {
     const container = document.getElementById('table-container');
     const footer = document.getElementById('list-footer');
@@ -2564,7 +3156,8 @@ async function handleLogin(e) {
       }
     });
 
-    const rowsHtml = persons.map((p, idx) => {
+    const shownPersons = persons.slice(0, listeRenderLimit);
+    const rowsHtml = shownPersons.map((p, idx) => {
       const e = p.latest;
       const matricule = e.matricule ? escapeHtml(e.matricule) : '<span style="color:var(--muted)">—</span>';
       const nomComplet = `${escapeHtml(e.nom || '')}${e.prenom ? ' ' + escapeHtml(e.prenom) : ''}`.trim();
@@ -2584,7 +3177,9 @@ async function handleLogin(e) {
           <td>${noteBadge(p.avg)}</td>
           <td class="actions-col">
             <div class="actions-cell">
-              <button type="button" class="btn btn-secondary btn-sm" data-action="history" data-id="${escapeHtml(e.id)}">Voir notes / Historique</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-action="history" data-id="${escapeHtml(e.id)}">Historique</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-action="fiche" data-id="${escapeHtml(e.id)}">Fiche</button>
+              <button type="button" class="btn btn-primary btn-sm" data-action="add-note" data-id="${escapeHtml(e.id)}">+ Note</button>
               <button type="button" class="btn btn-danger btn-sm" data-action="delete-person" data-id="${escapeHtml(e.id)}">Supprimer</button>
             </div>
           </td>
@@ -2612,10 +3207,14 @@ async function handleLogin(e) {
       </table>`;
 
     const avg = persons.reduce((s,p)=>s+p.avg,0) / persons.length;
+    const canShowMore = persons.length > shownPersons.length;
     footer.innerHTML = `
-      <span>${persons.length} étudiant${persons.length > 1 ? 's' : ''} affiché${persons.length > 1 ? 's' : ''} (${list.length} enregistrement${list.length>1?'s':''})</span>
-      <span>Moyenne (étudiants affichés) : <strong style="color:var(--text)">${avg.toFixed(2)} / 20</strong></span>
+      <span>${shownPersons.length} affich?(s) sur ${persons.length} ?tudiant(s) (${list.length} enregistrement${list.length>1?'s':''})</span>
+      <span>Moyenne (?tudiants affich?s) : <strong style="color:var(--text)">${avg.toFixed(2)} / 20</strong></span>
+      ${canShowMore ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-show-more">Afficher plus</button>` : ''}
     `;
+    const moreBtn = document.getElementById('btn-show-more');
+    if (moreBtn) moreBtn.addEventListener('click', () => { listeRenderLimit += 100; renderListe(); });
     updatePrintMeta(persons.length, groups.size, avg);
   }
 
@@ -3105,12 +3704,21 @@ async function handleLogin(e) {
   }
   function renderCurrentSection() {
     const id = getActiveSectionId();
+    if (id === 'dashboard') renderDashboard();
     if (id === 'registre') renderRegistry();
     if (id === 'liste') renderListe();
     if (id === 'fiche') renderFiche();
     if (id === 'bulletins') { refreshBulletinSelects(); generateBulletinPreview(); }
     if (id === 'moyenne') renderMoyenne();
     if (id === 'meilleur') renderMeilleur();
+    if (id === 'structure') renderModule('structure');
+    if (id === 'presence') renderModule('presence');
+    if (id === 'examens') renderModule('exams');
+    if (id === 'paiements') renderModule('payments');
+    if (id === 'documents') renderModule('documents');
+    if (id === 'communication') renderModule('announcements');
+    if (id === 'rapports') renderRapports();
+    if (id === 'archives') renderModule('archives');
   }
 
   // ── CALCUL DES NOTES ─────────────────────────────────────────────────────
@@ -3221,10 +3829,37 @@ async function handleLogin(e) {
       </tr>`;
   }
 
-  function addCalcRow(matiere='') {
+  function addCalcRow(matiere='', coef=1) {
     const body = document.getElementById('calc-body');
-    body.insertAdjacentHTML('beforeend', calcRowTemplate(matiere));
+    body.insertAdjacentHTML('beforeend', calcRowTemplate(matiere, coef));
     recalcNotes();
+  }
+
+  function calcTemplateKey() {
+    const filiere = (document.getElementById('calc-filiere')?.value || '').trim();
+    const niveau = selectedCalcRegistryStudent?.niveau || '';
+    const annee = selectedCalcRegistryStudent?.annee || '';
+    return ['calc_tpl', (currentUser?.id||'anon'), filiere || 'all', niveau || 'all', annee || 'all'].join('__');
+  }
+  function saveCalcTemplate() {
+    const rows = Array.from(document.querySelectorAll('#calc-body tr')).map(tr => ({
+      matiere: tr.querySelector('.calc-matiere')?.value?.trim() || '',
+      coef: tr.querySelector('.calc-coef')?.value || '1'
+    })).filter(r => r.matiere);
+    if (!rows.length) { showToast('Ajoutez au moins une mati?re avant de sauvegarder le mod?le.', 'error'); return; }
+    localStorage.setItem(calcTemplateKey(), JSON.stringify(rows));
+    showToast('Mod?le de mati?res sauvegard?.', 'success');
+  }
+  function loadCalcTemplate() {
+    const raw = localStorage.getItem(calcTemplateKey()) || localStorage.getItem(['calc_tpl',(currentUser?.id||'anon'),'all','all','all'].join('__'));
+    if (!raw) { showToast('Aucun mod?le sauvegard? pour ce contexte.', 'error'); return; }
+    let rows = [];
+    try { rows = JSON.parse(raw) || []; } catch { rows = []; }
+    if (!Array.isArray(rows) || !rows.length) { showToast('Mod?le vide.', 'error'); return; }
+    const body = document.getElementById('calc-body');
+    body.innerHTML = '';
+    rows.forEach(r => addCalcRow(r.matiere || '', r.coef || 1));
+    showToast('Mod?le de mati?res charg?.', 'success');
   }
 
   function resetCalc() {
@@ -3463,6 +4098,55 @@ function personDisplayName(e) {
     const cur = sel.value;
     sel.innerHTML = '<option value="">— Sélectionner un étudiant —</option>' + persons.map(p => `<option value="${escapeHtml(p.key)}">${escapeHtml(personDisplayName(p))}${p.matricule ? ' ('+escapeHtml(p.matricule)+')' : ''}</option>`).join('');
     if (persons.some(p=>p.key===cur)) sel.value = cur;
+  }
+
+  function openFicheForStudent(studentId) {
+    const e = etudiants.find(x => x.id === studentId);
+    if (!e) { showToast('?tudiant introuvable.', 'error'); return; }
+    const key = studentPersonKey(e);
+    showSection('fiche', document.querySelector('.menu-btn[data-section="fiche"]'));
+    const sel = document.getElementById('fiche-student');
+    if (sel) {
+      refreshFicheSelect();
+      sel.value = key;
+      renderFiche();
+    }
+  }
+
+  function prefillCalcFromRegistry(registryId) {
+    const r = registryEtudiants.find(x => x.id === registryId);
+    if (!r) { showToast('?tudiant introuvable.', 'error'); return; }
+    selectedCalcRegistryStudent = r;
+    showSection('calcul', document.querySelector('.menu-btn[data-section="calcul"]'));
+    const name = normalizeName(((r.nom||'') + ' ' + (r.prenom||'')).trim());
+    const nameEl = document.getElementById('calc-student-name');
+    if (nameEl) nameEl.value = name;
+    if (r.filiere) {
+      const sel = document.getElementById('calc-filiere');
+      const exists = Array.from(sel.options).some(o => o.value === r.filiere);
+      if (!exists) { const opt=document.createElement('option'); opt.value=r.filiere; opt.textContent=r.filiere; sel.insertBefore(opt, sel.lastElementChild || null); }
+      sel.value = r.filiere;
+    }
+    showToast(`?tudiant pr?rempli pour le calcul: ${name}`, 'success');
+  }
+
+  function prefillCalcForStudent(studentId) {
+    const e = etudiants.find(x => x.id === studentId);
+    if (!e) { showToast('?tudiant introuvable.', 'error'); return; }
+    const reg = findRegistryForPerson(studentPersonKey(e)) || registryEtudiants.find(r => normalizeKey(r.matricule) && normalizeKey(r.matricule) === normalizeKey(e.matricule));
+    selectedCalcRegistryStudent = reg || null;
+    showSection('calcul', document.querySelector('.menu-btn[data-section="calcul"]'));
+    const name = normalizeName((reg ? ((reg.nom||'') + ' ' + (reg.prenom||'')) : (e.nom||'')));
+    const nameEl = document.getElementById('calc-student-name');
+    if (nameEl) nameEl.value = name;
+    if (e.filiere) {
+      const sel = document.getElementById('calc-filiere');
+      const exists = Array.from(sel.options).some(o => o.value === e.filiere);
+      if (!exists) { const opt=document.createElement('option'); opt.value=e.filiere; opt.textContent=e.filiere; sel.insertBefore(opt, sel.lastElementChild || null); }
+      sel.value = e.filiere;
+    }
+    if (e.periode) setPeriodeValue('calc-periode-type', 'calc-periode', e.periode);
+    showToast(`?tudiant pr?rempli pour le calcul: ${name}`, 'success');
   }
 
   function renderFiche() {
@@ -3836,6 +4520,12 @@ function personDisplayName(e) {
     } catch (err) { showToast(err.message || 'Impossible de changer le mot de passe.', 'error'); }
   }
 
+  function refreshBackupInfo() {
+    const el = document.getElementById('last-backup-info');
+    if (!el) return;
+    const v = localStorage.getItem('gest_last_backup_' + (currentUser?.id||'anon'));
+    el.textContent = v ? ('Derni?re sauvegarde : ' + new Date(v).toLocaleString('fr-FR')) : 'Aucune sauvegarde enregistr?e sur cet appareil.';
+  }
   async function backupJson() {
     try {
       const data = await api('/api/backup', { method:'GET' });
@@ -3843,7 +4533,9 @@ function personDisplayName(e) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = 'sauvegarde_etudiants.json';
       document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-      showToast('Sauvegarde JSON téléchargée.', 'success');
+      localStorage.setItem('gest_last_backup_' + (currentUser?.id||'anon'), new Date().toISOString());
+      refreshBackupInfo();
+      showToast('Sauvegarde JSON t?l?charg?e.', 'success');
     } catch (err) { showToast(err.message || 'Sauvegarde impossible.', 'error'); }
   }
 
@@ -4030,6 +4722,7 @@ function personDisplayName(e) {
       if (!btn) return;
       const id = btn.dataset.id;
       if (btn.dataset.regAction === 'edit') startEditRegistry(id);
+      if (btn.dataset.regAction === 'note') prefillCalcFromRegistry(id);
       if (btn.dataset.regAction === 'delete') deleteRegistry(id);
     });
     const regPhoto = document.getElementById('reg-photo');
@@ -4044,19 +4737,21 @@ function personDisplayName(e) {
     const regPhotoClear = document.getElementById('btn-reg-photo-clear');
     if (regPhotoClear) regPhotoClear.addEventListener('click', () => setRegPhotoPreview(''));
 
-    // Liste: recherche / tri / filtres / regroupement
-    document.getElementById('inp-search').addEventListener('input', renderListe);
-    document.getElementById('sel-sort').addEventListener('change', renderListe);
-    document.getElementById('sel-group').addEventListener('change', renderListe);
-    document.getElementById('fil-niveau').addEventListener('change', () => { refreshFilterOptions(); renderListe(); });
-    document.getElementById('fil-annee').addEventListener('change', () => { refreshFilterOptions(); renderListe(); });
-    document.getElementById('fil-filiere').addEventListener('change', renderListe);
-    document.getElementById('fil-annee-scolaire').addEventListener('change', () => { refreshFilterOptions(); renderListe(); });
-    document.getElementById('fil-promotion').addEventListener('change', renderListe);
-    document.getElementById('fil-periode').addEventListener('change', renderListe);
-    document.getElementById('fil-resultat').addEventListener('change', renderListe);
-    document.getElementById('fil-note-min').addEventListener('input', renderListe);
-    document.getElementById('fil-note-max').addEventListener('input', renderListe);
+    // Liste: recherche / tri / filtres / regroupement (avec persistance + debounce)
+    const onListeFilterChange = () => { listeRenderLimit = 100; persistListeFilters(); renderListe(); };
+    const onListeFilterInput = debounce(() => { listeRenderLimit = 100; persistListeFilters(); renderListe(); }, 250);
+    document.getElementById('inp-search').addEventListener('input', onListeFilterInput);
+    document.getElementById('sel-sort').addEventListener('change', onListeFilterChange);
+    document.getElementById('sel-group').addEventListener('change', onListeFilterChange);
+    document.getElementById('fil-niveau').addEventListener('change', () => { refreshFilterOptions(); onListeFilterChange(); });
+    document.getElementById('fil-annee').addEventListener('change', () => { refreshFilterOptions(); onListeFilterChange(); });
+    document.getElementById('fil-filiere').addEventListener('change', onListeFilterChange);
+    document.getElementById('fil-annee-scolaire').addEventListener('change', () => { refreshFilterOptions(); onListeFilterChange(); });
+    document.getElementById('fil-promotion').addEventListener('change', onListeFilterChange);
+    document.getElementById('fil-periode').addEventListener('change', onListeFilterChange);
+    document.getElementById('fil-resultat').addEventListener('change', onListeFilterChange);
+    document.getElementById('fil-note-min').addEventListener('input', onListeFilterInput);
+    document.getElementById('fil-note-max').addEventListener('input', onListeFilterInput);
 
     // (formulaire ajout ancien supprimé - registre utilisé)
     const calcAddPerType = document.getElementById('calc-add-periode-type');
@@ -4065,6 +4760,10 @@ function personDisplayName(e) {
     // Calcul des notes
     document.getElementById('calc-periode-type').addEventListener('change', refreshCalcPeriodes);
     document.getElementById('btn-add-matiere').addEventListener('click', () => addCalcRow(''));
+    const btnSaveTpl = document.getElementById('btn-save-template');
+    const btnLoadTpl = document.getElementById('btn-load-template');
+    if (btnSaveTpl) btnSaveTpl.addEventListener('click', saveCalcTemplate);
+    if (btnLoadTpl) btnLoadTpl.addEventListener('click', loadCalcTemplate);
     document.getElementById('btn-reset-calc').addEventListener('click', resetCalc);
     document.getElementById('btn-add-from-calc').addEventListener('click', handleAddFromCalc);
     document.getElementById('calc-add-cancel').addEventListener('click', closeCalcAddModal);
@@ -4134,6 +4833,8 @@ function personDisplayName(e) {
       if (!btn) return;
       const id = btn.dataset.id;
       if (btn.dataset.action === 'history') openHistoryForStudent(id);
+      if (btn.dataset.action === 'fiche') openFicheForStudent(id);
+      if (btn.dataset.action === 'add-note') prefillCalcForStudent(id);
       if (btn.dataset.action === 'edit') startEdit(id);
       if (btn.dataset.action === 'delete') supprimerEtudiant(id);
       if (btn.dataset.action === 'delete-person') deletePersonRecords(id);
@@ -4221,6 +4922,23 @@ function personDisplayName(e) {
         await renderAdminUsers();
       } catch (err) { showToast(err.message || 'Impossible de modifier le rôle.', 'error'); }
     });
+
+    const btnSaveInt = document.getElementById('btn-save-integrations');
+    const btnTestEmail = document.getElementById('btn-test-email');
+    const btnTestSms = document.getElementById('btn-test-sms');
+    if (btnSaveInt) btnSaveInt.addEventListener('click', async ()=>{ try{ await saveIntegrations(); } catch(e){ showToast(e.message||'Erreur int?grations.', 'error'); } });
+    if (btnTestEmail) btnTestEmail.addEventListener('click', async ()=>{ try{ await testEmailSend(); } catch(e){ showToast(e.message||'Echec email.', 'error'); } });
+    if (btnTestSms) btnTestSms.addEventListener('click', async ()=>{ try{ await testSmsSend(); } catch(e){ showToast(e.message||'Echec SMS.', 'error'); } });
+
+    // Dashboard actions rapides
+    const dashIns = document.getElementById('dash-go-inscription');
+    const dashCalc = document.getElementById('dash-go-calcul');
+    const dashListe = document.getElementById('dash-go-liste');
+    const dashBull = document.getElementById('dash-go-bulletins');
+    if (dashIns) dashIns.addEventListener('click', () => showSection('inscription', document.querySelector('.menu-btn[data-section="inscription"]')));
+    if (dashCalc) dashCalc.addEventListener('click', () => showSection('calcul', document.querySelector('.menu-btn[data-section="calcul"]')));
+    if (dashListe) dashListe.addEventListener('click', () => showSection('liste', document.querySelector('.menu-btn[data-section="liste"]')));
+    if (dashBull) dashBull.addEventListener('click', () => showSection('bulletins', document.querySelector('.menu-btn[data-section="bulletins"]')));
 
     // Initialisation
     refreshRegAnneeOptions('');
