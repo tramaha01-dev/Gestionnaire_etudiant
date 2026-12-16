@@ -948,7 +948,7 @@ body[data-theme="light"] .user-pill{background:#fff;}
       <div class="form-actions" style="margin-top:14px;">
         <button type="button" class="btn btn-secondary btn-sm" id="btn-add-matiere">+ Ajouter une matière</button>
         <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-calc">Réinitialiser</button>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-add-from-calc">Ajouter à la liste</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-add-from-calc">Enregistrer la note</button>
       </div>
 
       <div class="result-card" style="margin-top:18px;">
@@ -1234,6 +1234,7 @@ body[data-theme="light"] .user-pill{background:#fff;}
 <div class="modal-overlay" id="history-overlay" aria-hidden="true">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="history-title" style="max-width:980px;width:min(980px,96vw);">
     <h3 id="history-title">Historique / Bulletin de l'?tudiant</h3>
+    <p id="history-sub" style="color:var(--muted);margin-top:4px;"></p>
     <div id="history-content" style="max-height:65vh;overflow:auto;margin-top:10px;"></div>
     <div class="form-actions">
       <button type="button" class="btn btn-secondary" id="history-print">Imprimer le bulletin</button>
@@ -1448,10 +1449,8 @@ body[data-theme="light"] .user-pill{background:#fff;}
     window.appSettings = { etablissement: etab, filieres, anneeScolaireDefaut, setupDone: true };
     saveAppSettings();
     applyAppSettings();
-    refreshFiliereOptions(document.getElementById('inp-filiere').value);
+    if (typeof refreshRegFilieres === 'function') refreshRegFilieres();
     closeSetupModal();
-    const defAnnee = document.getElementById('inp-annee-scolaire');
-    if (defAnnee && !defAnnee.value) defAnnee.value = anneeScolaireDefaut;
     showToast(`Configuration enregistrée pour ${etab}.`, 'success');
   }
   function maybeShowSetup() {
@@ -2092,22 +2091,22 @@ async function handleLogin(e) {
 
   function refreshAnneeOptions(selected) {
     const niveauEl = document.getElementById('inp-niveau');
-    if (!niveauEl) return;
-    const niveau = niveauEl.value;
     const sel = document.getElementById('inp-annee');
+    if (!niveauEl || !sel) return;
+    const niveau = niveauEl.value;
     if (!niveau || !NIVEAUX[niveau]) {
       setSelectOptions(sel, [], '— Sélectionner un niveau —', '');
       return;
     }
     const opts = NIVEAUX[niveau].annees.map(a => ({ value: a, label: `${niveau} ${a}` }));
-    setSelectOptions(sel, opts, '— Sélectionner l\'année —', selected);
+    setSelectOptions(sel, opts, "— Sélectionner l'année —", selected);
   }
 
   function refreshFiliereOptions(selected) {
     const niveauEl = document.getElementById('inp-niveau');
-    if (!niveauEl) return;
-    const niveau = niveauEl.value;
     const sel = document.getElementById('inp-filiere');
+    if (!niveauEl || !sel) return;
+    const niveau = niveauEl.value;
     const custom = (window.appSettings && Array.isArray(window.appSettings.filieres) && window.appSettings.filieres.length) ? window.appSettings.filieres : null;
     if (!niveau || !NIVEAUX[niveau]) {
       if (custom) {
@@ -2131,18 +2130,22 @@ async function handleLogin(e) {
   function toggleFiliereAutre(value) {
     const wrap = document.getElementById('filiere-autre-wrap');
     const input = document.getElementById('inp-filiere-autre');
+    const err = document.getElementById('err-filiere-autre');
+    if (!wrap || !input) return;
     const show = value === '__AUTRE__';
     wrap.style.display = show ? 'block' : 'none';
     if (!show) {
       input.value = '';
       input.classList.remove('error');
-      document.getElementById('err-filiere-autre').classList.remove('show');
+      if (err) err.classList.remove('show');
     }
   }
 
   function getFiliereValue() {
-    const sel = document.getElementById('inp-filiere').value;
-    if (sel === '__AUTRE__') return normalizeText(document.getElementById('inp-filiere-autre').value);
+    const selEl = document.getElementById('inp-filiere');
+    if (!selEl) return '';
+    const sel = selEl.value;
+    if (sel === '__AUTRE__') { const a=document.getElementById('inp-filiere-autre'); return normalizeText(a ? a.value : ''); }
     return normalizeText(sel);
   }
 
@@ -3378,7 +3381,7 @@ async function handleLogin(e) {
     if (selected) sel.value = selected;
   }
 
-  async function submitCalcAdd() {
+    async function submitCalcAdd() {
     const nom = normalizeName(document.getElementById('calc-add-nom').value);
     const matricule = normalizeText(document.getElementById('calc-add-matricule').value);
     const sexe = document.getElementById('calc-add-sexe').value;
@@ -3390,12 +3393,8 @@ async function handleLogin(e) {
     const periode = getPeriodeValue('calc-add-periode-type','calc-add-periode-valeur');
     const note = clampNote(getCalcGeneralNote());
 
-    const eNom = validerNom(nom, null, niveau, annee, filiere, anneeScolaire, periode);
-    if (eNom) { showAuthError('err-calc-add', eNom); return; }
-    if (matricule) { const eMat = validerMatricule(matricule, null, anneeScolaire, periode); if (eMat) { showAuthError('err-calc-add', eMat); return; } }
-    if (!niveau) { showAuthError('err-calc-add', "Veuillez sélectionner le niveau."); return; }
-    if (!annee) { showAuthError('err-calc-add', "Veuillez sélectionner l'année."); return; }
-    if (!filiere) { showAuthError('err-calc-add', "Veuillez saisir la filière."); return; }
+    if (!nom) { showAuthError('err-calc-add', "Nom de l'?tudiant manquant."); return; }
+    if (!periode) { showAuthError('err-calc-add', "Veuillez s?lectionner la p?riode dans le calcul."); return; }
 
     try {
       const details = getCalcDetails();
@@ -3406,14 +3405,14 @@ async function handleLogin(e) {
       refreshFilterOptions();
       renderCurrentSection();
       closeCalcAddModal();
-      showToast(`✅ Note enregistrée pour ${nom} (${note.toFixed(2)} / 20).`, 'success');
+      showToast(`? Note enregistr?e pour ${nom} (${note.toFixed(2)} / 20).`, 'success');
     } catch (err) {
-      showAuthError('err-calc-add', err.message || "Erreur lors de l'ajout.");
+      showAuthError('err-calc-add', err.message || "Erreur lors de l'enregistrement.");
     }
   }
 
-  // ── FICHE / BULLETINS ────────────────────────────────────────────────────
-  function personDisplayName(e) {
+  // ?? FICHE / BULLETINS ????????????????????????????????????????????????????
+function personDisplayName(e) {
     const n = normalizeText(e.nom || '');
     const p = normalizeText(e.prenom || '');
     return (n + (p ? ' ' + p : '')).trim() || 'Étudiant';
@@ -3813,13 +3812,13 @@ async function handleLogin(e) {
     w.document.close();
   }
 
-  function handleAddFromCalc() {
+    function handleAddFromCalc() {
     const nom = normalizeName(document.getElementById('calc-student-name').value);
-    if (!nom) { showToast("Saisissez d'abord le nom de l'étudiant dans le calcul.", 'error'); return; }
+    if (!nom) { showToast("Saisissez d'abord le nom de l'?tudiant dans le calcul.", 'error'); return; }
     const note = getCalcGeneralNote();
     confirmAction({
-      title: 'Ajouter à la liste',
-      message: `Voulez-vous ajouter "${nom}" à la liste avec la note générale ${note.toFixed(2)} / 20 ?`,
+      title: 'Enregistrer la note',
+      message: `Enregistrer la note de "${nom}" (${note.toFixed(2)} / 20) dans Donn?e ?tudiant / Fiche ?tudiant ?`,
       confirmLabel: 'Oui, continuer',
       onConfirm: () => openCalcAddModal()
     });
