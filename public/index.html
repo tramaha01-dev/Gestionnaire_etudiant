@@ -588,28 +588,28 @@ body[data-theme="light"] .user-pill{background:#fff;}
 
     <button class="menu-btn active" data-section="dashboard"><span class="icon">??</span> Tableau de bord</button>
 
-    <div class="menu-group">Scolarit?</div>
+    <div class="menu-group">Scolarité</div>
     <button class="menu-btn" data-section="inscription"><span class="icon">??</span> Inscriptions / Admissions</button>
-    <button class="menu-btn" data-section="registre"><span class="icon">??</span> Liste des ?tudiants</button>
-    <button class="menu-btn" data-section="fiche"><span class="icon">??</span> Dossier ?tudiant</button>
-    <button class="menu-btn" data-section="structure"><span class="icon">??</span> Structure acad?mique</button>
+    <button class="menu-btn" data-section="registre"><span class="icon">??</span> Liste des étudiants</button>
+    <button class="menu-btn" data-section="fiche"><span class="icon">??</span> Dossier étudiant</button>
+    <button class="menu-btn" data-section="structure"><span class="icon">??</span> Structure académique</button>
 
-    <div class="menu-group">P?dagogie</div>
-    <button class="menu-btn" data-section="liste"><span class="icon">???</span> Notes & ?valuations</button>
+    <div class="menu-group">Pédagogie</div>
+    <button class="menu-btn" data-section="liste"><span class="icon">???</span> Notes & Évaluations</button>
     <button class="menu-btn" data-section="calcul"><span class="icon">??</span> Calcul des notes</button>
-    <button class="menu-btn" data-section="bulletins"><span class="icon">??</span> Bulletins / D?lib?rations</button>
-    <button class="menu-btn" data-section="presence"><span class="icon">?</span> Pr?sence & Assiduit?</button>
+    <button class="menu-btn" data-section="bulletins"><span class="icon">??</span> Bulletins / Délibérations</button>
+    <button class="menu-btn" data-section="presence"><span class="icon">?</span> Présence & Assiduité</button>
     <button class="menu-btn" data-section="examens"><span class="icon">???</span> Examens & Planification</button>
 
     <div class="menu-group">Administration</div>
-    <button class="menu-btn" data-section="paiements"><span class="icon">??</span> Paiements / Comptabilit?</button>
+    <button class="menu-btn" data-section="paiements"><span class="icon">??</span> Paiements / Comptabilité</button>
     <button class="menu-btn" data-section="documents"><span class="icon">??</span> Documents & Attestations</button>
     <button class="menu-btn" data-section="communication"><span class="icon">??</span> Communication / Notifications</button>
     <button class="menu-btn" data-section="rapports"><span class="icon">??</span> Rapports & Statistiques</button>
     <button class="menu-btn" data-section="archives"><span class="icon">???</span> Archivage & Historique</button>
 
-    <div class="menu-group">Syst?me</div>
-    <button class="menu-btn" data-section="profil"><span class="icon">??</span> Param?tres / Configuration</button>
+    <div class="menu-group">Système</div>
+    <button class="menu-btn" data-section="profil"><span class="icon">??</span> Paramètres / Configuration</button>
     <button class="menu-btn" data-section="admin" id="menu-admin-btn" style="display:none;"><span class="icon">??</span> Utilisateurs & Permissions</button>
 
     <div class="sidebar-divider"></div>
@@ -632,32 +632,33 @@ body[data-theme="light"] .user-pill{background:#fff;}
     <!-- SECTION DASHBOARD -->
     <div class="section active" id="sec-dashboard">
       <div class="panel-title">Tableau de bord</div>
+      <div class="section-hero"><div class="hero-art">📊</div><div><div class="hero-kicker">Module</div><div style="font-weight:700;">Tableau de bord</div><div class="hero-text">Vue globale de la gestion universitaire.</div></div></div>
       <div class="panel-sub">Vue d'ensemble rapide : inscriptions, notes, performances et actions rapides.</div>
 
       <div class="dashboard-kpis" id="dash-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px;"></div>
 
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;">
         <div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;">
-          <div style="font-weight:700;margin-bottom:10px;">R?partition par fili?re (notes)</div>
+          <div style="font-weight:700;margin-bottom:10px;">Répartition par filière (notes)</div>
           <div id="dash-filiere-bars"></div>
         </div>
         <div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;">
-          <div style="font-weight:700;margin-bottom:10px;">R?partition par niveau (inscriptions)</div>
+          <div style="font-weight:700;margin-bottom:10px;">Répartition par niveau (inscriptions)</div>
           <div id="dash-niveau-bars"></div>
         </div>
       </div>
 
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:16px;">
         <div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;">
-          <div style="font-weight:700;margin-bottom:10px;">Derni?res notes enregistr?es</div>
+          <div style="font-weight:700;margin-bottom:10px;">Derni?res notes enregistrées</div>
           <div id="dash-recent-notes" class="table-wrap"></div>
         </div>
         <div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;">
           <div style="font-weight:700;margin-bottom:10px;">Actions rapides</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary btn-sm" id="dash-go-inscription">+ Inscrire un ?tudiant</button>
+            <button type="button" class="btn btn-primary btn-sm" id="dash-go-inscription">+ Inscrire un étudiant</button>
             <button type="button" class="btn btn-secondary btn-sm" id="dash-go-calcul">+ Saisir une note</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="dash-go-liste">Voir les donn?es</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="dash-go-liste">Voir les données</button>
             <button type="button" class="btn btn-secondary btn-sm" id="dash-go-bulletins">Bulletins</button>
           </div>
           <div id="dash-alerts" style="margin-top:14px;font-size:13px;color:var(--muted);line-height:1.7;"></div>
@@ -667,6 +668,7 @@ body[data-theme="light"] .user-pill{background:#fff;}
     <!-- SECTION INSCRIPTION -->
     <div class="section" id="sec-inscription">
       <div class="panel-title" id="reg-form-title">Inscription étudiant</div>
+      <div class="section-hero"><div class="hero-art">📝</div><div><div class="hero-kicker">Module</div><div style="font-weight:700;">Inscriptions / Admissions</div><div class="hero-text">Enregistrement et gestion des admissions.</div></div></div>
       <div class="panel-sub" id="reg-form-sub">Enregistrez les étudiants ici (sans doublon). Ces informations servent de base pour les notes.</div>
 
       <form id="form-registre" novalidate>
@@ -776,6 +778,7 @@ body[data-theme="light"] .user-pill{background:#fff;}
     <!-- SECTION REGISTRE : Liste des étudiants -->
     <div class="section" id="sec-registre">
       <div class="panel-title">Liste des étudiants</div>
+      <div class="section-hero"><div class="hero-art">📋</div><div><div class="hero-kicker">Module</div><div style="font-weight:700;">Liste des étudiants</div><div class="hero-text">Base officielle des étudiants inscrits.</div></div></div>
       <div class="panel-sub">Liste unique des étudiants inscrits (base d'inscription).</div>
       <div class="form-actions" style="margin-bottom:10px;">
         <button type="button" class="btn btn-secondary btn-sm" id="btn-print-registry">🖨 Imprimer la liste</button>
@@ -798,6 +801,7 @@ body[data-theme="light"] .user-pill{background:#fff;}
       </div>
 
       <div class="panel-title">Donnée étudiant</div>
+      <div class="section-hero"><div class="hero-art">🗂️</div><div><div class="hero-kicker">Module</div><div style="font-weight:700;">Notes & Évaluations</div><div class="hero-text">Suivi des notes et résultats académiques.</div></div></div>
       <div class="panel-sub">Notes enregistrées (ajoutées depuis le calcul des notes). Un étudiant peut apparaître plusieurs fois (années/périodes différentes). Cliquez sur "Historique" pour voir ses notes par semestre et par année scolaire.</div>
 
       <div class="toolbar">
@@ -865,6 +869,7 @@ body[data-theme="light"] .user-pill{background:#fff;}
     <!-- SECTION FICHE ETUDIANT -->
     <div class="section" id="sec-fiche">
       <div class="panel-title">Fiche étudiant</div>
+      <div class="section-hero"><div class="hero-art">👤</div><div><div class="hero-kicker">Module</div><div style="font-weight:700;">Dossier étudiant</div><div class="hero-text">Fiche complète et historique étudiant.</div></div></div>
       <div class="panel-sub">Recherchez un étudiant pour voir son profil et ses notes par période/année. La photo n'apparaît pas sur les impressions.</div>
       <div class="filters-row">
         <input type="text" id="fiche-search" placeholder="Rechercher (matricule, nom, prénom)..." style="min-width:260px;">
@@ -876,6 +881,7 @@ body[data-theme="light"] .user-pill{background:#fff;}
     <!-- SECTION BULLETINS -->
     <div class="section" id="sec-bulletins">
       <div class="panel-title">Bulletins</div>
+      <div class="section-hero"><div class="hero-art">🧾</div><div><div class="hero-kicker">Module</div><div style="font-weight:700;">Bulletins / Délibérations</div><div class="hero-text">Bulletins, relevés et décisions académiques.</div></div></div>
       <div class="panel-sub">Générez un bulletin par semestre/trimestre, par année scolaire, par cycle, ou un bulletin général (tous cycles). La photo de profil n'est pas imprimée.</div>
       <div class="filters-row">
         <input type="text" id="bull-search" placeholder="Rechercher étudiant..." style="min-width:220px;">
@@ -905,6 +911,7 @@ body[data-theme="light"] .user-pill{background:#fff;}
     <!-- SECTION 3 : Moyenne / Stats -->
     <div class="section" id="sec-moyenne">
       <div class="panel-title">Statistiques</div>
+      <div class="section-hero"><div class="hero-art">📈</div><div><div class="hero-kicker">Module</div><div style="font-weight:700;">Statistiques</div><div class="hero-text">Analyse des performances.</div></div></div>
       <div class="panel-sub">Vue d'ensemble des résultats. Les statistiques sont calculées sur tous les étudiants enregistrés.</div>
       <div id="moyenne-container"></div>
     </div>
@@ -912,6 +919,7 @@ body[data-theme="light"] .user-pill{background:#fff;}
     <!-- SECTION 4 : Meilleur -->
     <div class="section" id="sec-meilleur">
       <div class="panel-title">Meilleure note</div>
+      <div class="section-hero"><div class="hero-art">🏆</div><div><div class="hero-kicker">Module</div><div style="font-weight:700;">Meilleure note</div><div class="hero-text">Classement des meilleures performances.</div></div></div>
       <div class="panel-sub">L'étudiant (ou les étudiants) ayant obtenu la note la plus élevée.</div>
       <div id="meilleur-container"></div>
     </div>
@@ -919,6 +927,7 @@ body[data-theme="light"] .user-pill{background:#fff;}
     <!-- SECTION CALCUL NOTES -->
     <div class="section" id="sec-calcul">
       <div class="panel-title">Calcul des notes</div>
+      <div class="section-hero"><div class="hero-art">🧮</div><div><div class="hero-kicker">Module</div><div style="font-weight:700;">Calcul des notes</div><div class="hero-text">Calcul automatique des moyennes.</div></div></div>
       <div class="panel-sub">Calculez la note de chaque matière et la note générale. Formule : Note matière = ((2 × Examen) + Classe) / 3. Note générale = Σ(Coef × Note matière) / Σ(Coef).</div>
 
       <div class="form-row">
@@ -967,13 +976,13 @@ body[data-theme="light"] .user-pill{background:#fff;}
 
       <div class="form-actions" style="margin-top:14px;">
       <div class="form-actions" style="margin-bottom:8px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-add-matiere">+ Ajouter une mati?re</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-add-matiere">+ Ajouter une matière</button>
         <button type="button" class="btn btn-secondary btn-sm" id="btn-save-template">Sauver mod?le</button>
         <button type="button" class="btn btn-secondary btn-sm" id="btn-load-template">Charger mod?le</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-calc">R?initialiser</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-calc">Réinitialiser</button>
         <button type="button" class="btn btn-primary btn-sm" id="btn-add-from-calc">Enregistrer la note</button>
       </div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Astuce : le mod?le de mati?res est sauvegard? sur cet appareil (par fili?re/niveau).</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Astuce : le mod?le de matières est sauvegard? sur cet appareil (par filière/niveau).</div>
 
       <div class="result-card" style="margin-top:18px;">
         <div class="big-label">Note générale</div>
@@ -985,14 +994,16 @@ body[data-theme="light"] .user-pill{background:#fff;}
 
     <!-- SECTION STRUCTURE ACAD?MIQUE -->
     <div class="section" id="sec-structure">
-      <div class="panel-title">Scolarit? / Structure acad?mique</div>
-      <div class="panel-sub">R?f?rentiel : facult?s, d?partements, fili?res, niveaux, classes, UE/mati?res, affectations.</div>
+      <div class="panel-title">Scolarité / Structure académique</div>
+      <div class="section-hero"><div class="hero-art">🏫</div><div><div class="hero-kicker">Module</div><div style="font-weight:700;">Structure académique</div><div class="hero-text">Organisation facultés, filières, classes, matières.</div></div></div>
+      <div class="panel-sub">R?f?rentiel : facult?s, d?partements, filières, niveaux, classes, UE/matières, affectations.</div>
       <div id="module-structure"></div>
     </div>
 
     <!-- SECTION PR?SENCE -->
     <div class="section" id="sec-presence">
-      <div class="panel-title">Pr?sence & Assiduit?</div>
+      <div class="panel-title">Présence & Assiduité</div>
+      <div class="section-hero"><div class="hero-art">✅</div><div><div class="hero-kicker">Module</div><div style="font-weight:700;">Présence & Assiduité</div><div class="hero-text">Suivi des présences et absences.</div></div></div>
       <div class="panel-sub">Suivi des pr?sences, absences, retards et justifications.</div>
       <div id="module-presence"></div>
     </div>
@@ -1000,13 +1011,15 @@ body[data-theme="light"] .user-pill{background:#fff;}
     <!-- SECTION EXAMENS -->
     <div class="section" id="sec-examens">
       <div class="panel-title">Examens & Planification</div>
+      <div class="section-hero"><div class="hero-art">🗓️</div><div><div class="hero-kicker">Module</div><div style="font-weight:700;">Examens & Planification</div><div class="hero-text">Planification des examens et sessions.</div></div></div>
       <div class="panel-sub">Planification des examens, sessions, salles, surveillants et convocations.</div>
       <div id="module-examens"></div>
     </div>
 
     <!-- SECTION PAIEMENTS -->
     <div class="section" id="sec-paiements">
-      <div class="panel-title">Paiements / Comptabilit? scolaire</div>
+      <div class="panel-title">Paiements / Comptabilité scolaire</div>
+      <div class="section-hero"><div class="hero-art">💳</div><div><div class="hero-kicker">Module</div><div style="font-weight:700;">Paiements / Comptabilité</div><div class="hero-text">Suivi des frais, paiements et soldes.</div></div></div>
       <div class="panel-sub">Frais, paiements, soldes, bourses/r?ductions et suivi des impay?s.</div>
       <div id="module-paiements"></div>
     </div>
@@ -1014,6 +1027,7 @@ body[data-theme="light"] .user-pill{background:#fff;}
     <!-- SECTION DOCUMENTS -->
     <div class="section" id="sec-documents">
       <div class="panel-title">Documents & Attestations</div>
+      <div class="section-hero"><div class="hero-art">📄</div><div><div class="hero-kicker">Module</div><div style="font-weight:700;">Documents & Attestations</div><div class="hero-text">Gestion des demandes et documents officiels.</div></div></div>
       <div class="panel-sub">Demandes et d?livrance de documents (attestation, certificat, carte, relev?...).</div>
       <div id="module-documents"></div>
     </div>
@@ -1021,26 +1035,30 @@ body[data-theme="light"] .user-pill{background:#fff;}
     <!-- SECTION COMMUNICATION -->
     <div class="section" id="sec-communication">
       <div class="panel-title">Communication / Notifications</div>
-      <div class="panel-sub">Annonces et notifications internes pour les fili?res, niveaux ou classes.</div>
+      <div class="section-hero"><div class="hero-art">📢</div><div><div class="hero-kicker">Module</div><div style="font-weight:700;">Communication / Notifications</div><div class="hero-text">Annonces et messages aux étudiants.</div></div></div>
+      <div class="panel-sub">Annonces et notifications internes pour les filières, niveaux ou classes.</div>
       <div id="module-communication"></div>
     </div>
 
     <!-- SECTION RAPPORTS -->
     <div class="section" id="sec-rapports">
       <div class="panel-title">Rapports & Statistiques</div>
-      <div class="panel-sub">Synth?se acad?mique et administrative pour le pilotage.</div>
+      <div class="section-hero"><div class="hero-art">📈</div><div><div class="hero-kicker">Module</div><div style="font-weight:700;">Rapports & Statistiques</div><div class="hero-text">Indicateurs pour le pilotage.</div></div></div>
+      <div class="panel-sub">Synth?se académique et administrative pour le pilotage.</div>
       <div id="rapports-content"></div>
     </div>
 
     <!-- SECTION ARCHIVES -->
     <div class="section" id="sec-archives">
       <div class="panel-title">Archivage & Historique</div>
-      <div class="panel-sub">Archivage des ann?es acad?miques et consultation des donn?es historiques.</div>
+      <div class="section-hero"><div class="hero-art">🗃️</div><div><div class="hero-kicker">Module</div><div style="font-weight:700;">Archivage & Historique</div><div class="hero-text">Conservation des données par année.</div></div></div>
+      <div class="panel-sub">Archivage des années académiques et consultation des données historiques.</div>
       <div id="module-archives"></div>
     </div>
     <!-- SECTION PROFIL -->
     <div class="section" id="sec-profil">
       <div class="panel-title">Profil / Paramètres</div>
+      <div class="section-hero"><div class="hero-art">⚙️</div><div><div class="hero-kicker">Module</div><div style="font-weight:700;">Paramètres / Configuration</div><div class="hero-text">Réglages de l’application et du compte.</div></div></div>
       <div class="panel-sub">Gérez le logo de l'établissement et les paramètres d'impression (couleur, police, bordure, filigrane).</div>
 
       <div class="form-row">
@@ -1210,20 +1228,20 @@ body[data-theme="light"] .user-pill{background:#fff;}
       <div class="form-actions">
         
       <div class="form-group" style="margin-top:18px;">
-        <label>Int?grations Email / SMS (envoi r?el)</label>
-        <div class="panel-sub" style="margin:6px 0 10px 0;">Email via <strong>Resend</strong>, SMS via <strong>Twilio</strong>. Les cl?s sont enregistr?es c?t? serveur pour ce compte.</div>
+        <label>Intégrations Email / SMS (envoi réel)</label>
+        <div class="panel-sub" style="margin:6px 0 10px 0;">Email via <strong>Resend</strong>, SMS via <strong>Twilio</strong>. Les clés sont enregistrées c?t? serveur pour ce compte.</div>
         <div class="form-row">
           <div class="form-group"><label>Resend API Key</label><input type="password" id="int-resend-key" placeholder="re_..."></div>
-          <div class="form-group"><label>Email exp?diteur (Resend)</label><input type="text" id="int-email-from" placeholder="nom@domaine.com"></div>
+          <div class="form-group"><label>Email expéditeur (Resend)</label><input type="text" id="int-email-from" placeholder="nom@domaine.com"></div>
         </div>
         <div class="form-row">
           <div class="form-group"><label>Twilio Account SID</label><input type="text" id="int-twilio-sid" placeholder="AC..."></div>
           <div class="form-group"><label>Twilio Auth Token</label><input type="password" id="int-twilio-token" placeholder="Token"></div>
         </div>
         <div class="form-row">
-          <div class="form-group"><label>Twilio num?ro exp?diteur</label><input type="text" id="int-twilio-from" placeholder="+1234567890"></div>
+          <div class="form-group"><label>Twilio numéro expéditeur</label><input type="text" id="int-twilio-from" placeholder="+1234567890"></div>
           <div class="form-group" style="display:flex;align-items:end;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-secondary" id="btn-save-integrations">Enregistrer int?grations</button>
+            <button type="button" class="btn btn-secondary" id="btn-save-integrations">Enregistrer intégrations</button>
             <button type="button" class="btn btn-secondary" id="btn-test-email">Tester email</button>
             <button type="button" class="btn btn-secondary" id="btn-test-sms">Tester SMS</button>
           </div>
@@ -1237,6 +1255,7 @@ body[data-theme="light"] .user-pill{background:#fff;}
     <!-- SECTION 5 : Admin -->
     <div class="section" id="sec-admin">
       <div class="panel-title">Administration (Développeur)</div>
+      <div class="section-hero"><div class="hero-art">🔐</div><div><div class="hero-kicker">Module</div><div style="font-weight:700;">Utilisateurs & Permissions</div><div class="hero-text">Gestion des accès et comptes.</div></div></div>
       <div class="panel-sub">Gérez les comptes utilisateurs. Vous pouvez voir le nombre d'utilisateurs et bannir les comptes non conformes.</div>
 
       <div class="result-grid" style="margin-bottom:18px;">
@@ -1333,10 +1352,10 @@ body[data-theme="light"] .user-pill{background:#fff;}
 </div>
 
 
-<!-- Modal historique ?tudiant -->
+<!-- Modal historique étudiant -->
 <div class="modal-overlay" id="history-overlay" aria-hidden="true">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="history-title" style="max-width:980px;width:min(980px,96vw);">
-    <h3 id="history-title">Historique / Bulletin de l'?tudiant</h3>
+    <h3 id="history-title">Historique / Bulletin de l'étudiant</h3>
     <p id="history-sub" style="color:var(--muted);margin-top:4px;"></p>
     <div id="history-content" style="max-height:65vh;overflow:auto;margin-top:10px;"></div>
     <div class="form-actions">
@@ -1368,8 +1387,8 @@ body[data-theme="light"] .user-pill{background:#fff;}
 <!-- Modal reset app -->
 <div class="modal-overlay" id="reset-overlay" aria-hidden="true">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reset-title">
-    <h3 id="reset-title">R?initialiser l'application</h3>
-    <p>Cette action supprime toutes les donn?es de votre compte (inscriptions, notes, historique). Cette action est irr?versible.</p>
+    <h3 id="reset-title">Réinitialiser l'application</h3>
+    <p>Cette action supprime toutes les données de votre compte (inscriptions, notes, historique). Cette action est irr?versible.</p>
     <div class="form-group">
       <label>Confirmez avec votre mot de passe</label>
       <input type="password" id="reset-password" placeholder="Votre mot de passe">
@@ -1377,7 +1396,7 @@ body[data-theme="light"] .user-pill{background:#fff;}
     <div class="error-msg" id="err-reset" style="margin-top:8px;"></div>
     <div class="form-actions">
       <button type="button" class="btn btn-secondary" id="reset-cancel">Annuler</button>
-      <button type="button" class="btn btn-danger" id="reset-confirm">R?initialiser</button>
+      <button type="button" class="btn btn-danger" id="reset-confirm">Réinitialiser</button>
     </div>
   </div>
 </div>
@@ -2714,7 +2733,7 @@ async function handleLogin(e) {
     await api('/api/integrations', { method:'POST', body: JSON.stringify(payload) });
     const rk=document.getElementById('int-resend-key'); if(rk) rk.value='';
     const tk=document.getElementById('int-twilio-token'); if(tk) tk.value='';
-    showToast('Int?grations enregistr?es.', 'success');
+    showToast('Intégrations enregistrées.', 'success');
     await loadIntegrations();
   }
   async function testEmailSend() {
@@ -3209,8 +3228,8 @@ async function handleLogin(e) {
     const avg = persons.reduce((s,p)=>s+p.avg,0) / persons.length;
     const canShowMore = persons.length > shownPersons.length;
     footer.innerHTML = `
-      <span>${shownPersons.length} affich?(s) sur ${persons.length} ?tudiant(s) (${list.length} enregistrement${list.length>1?'s':''})</span>
-      <span>Moyenne (?tudiants affich?s) : <strong style="color:var(--text)">${avg.toFixed(2)} / 20</strong></span>
+      <span>${shownPersons.length} affiché(s) sur ${persons.length} étudiant(s) (${list.length} enregistrement${list.length>1?'s':''})</span>
+      <span>Moyenne (étudiants affichés) : <strong style="color:var(--text)">${avg.toFixed(2)} / 20</strong></span>
       ${canShowMore ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-show-more">Afficher plus</button>` : ''}
     `;
     const moreBtn = document.getElementById('btn-show-more');
@@ -3846,9 +3865,9 @@ async function handleLogin(e) {
       matiere: tr.querySelector('.calc-matiere')?.value?.trim() || '',
       coef: tr.querySelector('.calc-coef')?.value || '1'
     })).filter(r => r.matiere);
-    if (!rows.length) { showToast('Ajoutez au moins une mati?re avant de sauvegarder le mod?le.', 'error'); return; }
+    if (!rows.length) { showToast('Ajoutez au moins une matière avant de sauvegarder le mod?le.', 'error'); return; }
     localStorage.setItem(calcTemplateKey(), JSON.stringify(rows));
-    showToast('Mod?le de mati?res sauvegard?.', 'success');
+    showToast('Mod?le de matières sauvegard?.', 'success');
   }
   function loadCalcTemplate() {
     const raw = localStorage.getItem(calcTemplateKey()) || localStorage.getItem(['calc_tpl',(currentUser?.id||'anon'),'all','all','all'].join('__'));
@@ -3859,7 +3878,7 @@ async function handleLogin(e) {
     const body = document.getElementById('calc-body');
     body.innerHTML = '';
     rows.forEach(r => addCalcRow(r.matiere || '', r.coef || 1));
-    showToast('Mod?le de mati?res charg?.', 'success');
+    showToast('Mod?le de matières charg?.', 'success');
   }
 
   function resetCalc() {
@@ -4028,8 +4047,8 @@ async function handleLogin(e) {
     const periode = getPeriodeValue('calc-add-periode-type','calc-add-periode-valeur');
     const note = clampNote(getCalcGeneralNote());
 
-    if (!nom) { showAuthError('err-calc-add', "Nom de l'?tudiant manquant."); return; }
-    if (!periode) { showAuthError('err-calc-add', "Veuillez s?lectionner la p?riode dans le calcul."); return; }
+    if (!nom) { showAuthError('err-calc-add', "Nom de l'étudiant manquant."); return; }
+    if (!periode) { showAuthError('err-calc-add', "Veuillez sélectionner la période dans le calcul."); return; }
 
     try {
       const details = getCalcDetails();
@@ -4040,7 +4059,7 @@ async function handleLogin(e) {
       refreshFilterOptions();
       renderCurrentSection();
       closeCalcAddModal();
-      showToast(`? Note enregistr?e pour ${nom} (${note.toFixed(2)} / 20).`, 'success');
+      showToast(`? Note enregistrée pour ${nom} (${note.toFixed(2)} / 20).`, 'success');
     } catch (err) {
       showAuthError('err-calc-add', err.message || "Erreur lors de l'enregistrement.");
     }
@@ -4102,7 +4121,7 @@ function personDisplayName(e) {
 
   function openFicheForStudent(studentId) {
     const e = etudiants.find(x => x.id === studentId);
-    if (!e) { showToast('?tudiant introuvable.', 'error'); return; }
+    if (!e) { showToast('étudiant introuvable.', 'error'); return; }
     const key = studentPersonKey(e);
     showSection('fiche', document.querySelector('.menu-btn[data-section="fiche"]'));
     const sel = document.getElementById('fiche-student');
@@ -4115,7 +4134,7 @@ function personDisplayName(e) {
 
   function prefillCalcFromRegistry(registryId) {
     const r = registryEtudiants.find(x => x.id === registryId);
-    if (!r) { showToast('?tudiant introuvable.', 'error'); return; }
+    if (!r) { showToast('étudiant introuvable.', 'error'); return; }
     selectedCalcRegistryStudent = r;
     showSection('calcul', document.querySelector('.menu-btn[data-section="calcul"]'));
     const name = normalizeName(((r.nom||'') + ' ' + (r.prenom||'')).trim());
@@ -4127,12 +4146,12 @@ function personDisplayName(e) {
       if (!exists) { const opt=document.createElement('option'); opt.value=r.filiere; opt.textContent=r.filiere; sel.insertBefore(opt, sel.lastElementChild || null); }
       sel.value = r.filiere;
     }
-    showToast(`?tudiant pr?rempli pour le calcul: ${name}`, 'success');
+    showToast(`étudiant pr?rempli pour le calcul: ${name}`, 'success');
   }
 
   function prefillCalcForStudent(studentId) {
     const e = etudiants.find(x => x.id === studentId);
-    if (!e) { showToast('?tudiant introuvable.', 'error'); return; }
+    if (!e) { showToast('étudiant introuvable.', 'error'); return; }
     const reg = findRegistryForPerson(studentPersonKey(e)) || registryEtudiants.find(r => normalizeKey(r.matricule) && normalizeKey(r.matricule) === normalizeKey(e.matricule));
     selectedCalcRegistryStudent = reg || null;
     showSection('calcul', document.querySelector('.menu-btn[data-section="calcul"]'));
@@ -4146,7 +4165,7 @@ function personDisplayName(e) {
       sel.value = e.filiere;
     }
     if (e.periode) setPeriodeValue('calc-periode-type', 'calc-periode', e.periode);
-    showToast(`?tudiant pr?rempli pour le calcul: ${name}`, 'success');
+    showToast(`étudiant pr?rempli pour le calcul: ${name}`, 'success');
   }
 
   function renderFiche() {
@@ -4498,11 +4517,11 @@ function personDisplayName(e) {
 
     function handleAddFromCalc() {
     const nom = normalizeName(document.getElementById('calc-student-name').value);
-    if (!nom) { showToast("Saisissez d'abord le nom de l'?tudiant dans le calcul.", 'error'); return; }
+    if (!nom) { showToast("Saisissez d'abord le nom de l'étudiant dans le calcul.", 'error'); return; }
     const note = getCalcGeneralNote();
     confirmAction({
       title: 'Enregistrer la note',
-      message: `Enregistrer la note de "${nom}" (${note.toFixed(2)} / 20) dans Donn?e ?tudiant / Fiche ?tudiant ?`,
+      message: `Enregistrer la note de "${nom}" (${note.toFixed(2)} / 20) dans Donnée étudiant / Fiche étudiant ?`,
       confirmLabel: 'Oui, continuer',
       onConfirm: () => openCalcAddModal()
     });
@@ -4524,7 +4543,7 @@ function personDisplayName(e) {
     const el = document.getElementById('last-backup-info');
     if (!el) return;
     const v = localStorage.getItem('gest_last_backup_' + (currentUser?.id||'anon'));
-    el.textContent = v ? ('Derni?re sauvegarde : ' + new Date(v).toLocaleString('fr-FR')) : 'Aucune sauvegarde enregistr?e sur cet appareil.';
+    el.textContent = v ? ('Derni?re sauvegarde : ' + new Date(v).toLocaleString('fr-FR')) : 'Aucune sauvegarde enregistrée sur cet appareil.';
   }
   async function backupJson() {
     try {
@@ -4926,7 +4945,7 @@ function personDisplayName(e) {
     const btnSaveInt = document.getElementById('btn-save-integrations');
     const btnTestEmail = document.getElementById('btn-test-email');
     const btnTestSms = document.getElementById('btn-test-sms');
-    if (btnSaveInt) btnSaveInt.addEventListener('click', async ()=>{ try{ await saveIntegrations(); } catch(e){ showToast(e.message||'Erreur int?grations.', 'error'); } });
+    if (btnSaveInt) btnSaveInt.addEventListener('click', async ()=>{ try{ await saveIntegrations(); } catch(e){ showToast(e.message||'Erreur intégrations.', 'error'); } });
     if (btnTestEmail) btnTestEmail.addEventListener('click', async ()=>{ try{ await testEmailSend(); } catch(e){ showToast(e.message||'Echec email.', 'error'); } });
     if (btnTestSms) btnTestSms.addEventListener('click', async ()=>{ try{ await testSmsSend(); } catch(e){ showToast(e.message||'Echec SMS.', 'error'); } });
 
